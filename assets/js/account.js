@@ -934,9 +934,25 @@ document.addEventListener('click', (e) => {
 });
 setAuthMode(params.get('modo') === 'cadastro' ? 'register' : 'login', { focus: false });
 
-// Retorno dos links enviados por e-mail (?email=confirmado|invalido, ?seguranca=redefinir).
+// Retorno dos links enviados por e-mail (?confirmar=TOKEN, ?email=confirmado|invalido, ?seguranca=redefinir).
 let linkState = null;
 (function readEmailLinks() {
+  // Link "Confirmar meu e-mail": o token sai da barra de endereço na hora e é confirmado pela API.
+  const confirmToken = params.get('confirmar');
+  if (confirmToken) {
+    params.delete('confirmar');
+    const rest = params.toString();
+    history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+    api('/customers/email/confirm', { method: 'POST', body: { token: confirmToken.slice(0, 120) } })
+      .then(({ data }) => {
+        if (data.status === 'confirmado') {
+          toast('E-mail confirmado com sucesso! Obrigado.');
+          if (loginForm && !loginForm.closest('[hidden]')) setStatus(loginForm, 'E-mail confirmado! Entre com seu e-mail e senha.', 'success');
+        } else toast('Este link de confirmação já foi usado ou expirou. Entre na sua conta e peça um novo.');
+      })
+      .catch(() => toast('Não foi possível confirmar agora. Tente abrir o link de novo em instantes.'));
+    return;
+  }
   const email = params.get('email');
   const seguranca = params.get('seguranca');
   if (!email && !seguranca) return;
