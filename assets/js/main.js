@@ -180,10 +180,12 @@ if (form) {
 
 // ---------- Consentimento de cookies (LGPD) ----------
 // Duas finalidades separadas: essenciais (sempre ativos: sessão, carrinho, CSRF) e medição de audiência
-// (opcional: analytics first-party da CAVAX e, se configurado, Google Analytics). Nada opcional roda antes do "sim".
+// (opcional: analytics first-party da CAVAX e a tag do Google Ads/Analytics). Nada opcional roda antes do "sim".
 const CONSENT_COOKIE = 'cavax_consent';
-const CONSENT_VERSION = 2; // muda quando a finalidade/descrição muda → pede de novo
-const analyticsId = document.body.dataset.analyticsId;
+const CONSENT_VERSION = 3; // muda quando a finalidade/descrição muda → pede de novo
+// ID da tag do Google (Ads AW-… ou GA G-…): <meta name="cavax-google-tag"> das páginas, ou data-analytics-id.
+const tagMeta = document.querySelector('meta[name="cavax-google-tag"]')?.content;
+const analyticsId = [document.body.dataset.analyticsId, tagMeta].find((id) => /^(AW|G)-[A-Z0-9]{4,20}$/.test(id || ''));
 let firstParty = { enabled: false, heatmap: true };
 
 function readConsent() {
@@ -203,7 +205,7 @@ function saveConsent(consent) {
   document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax${secure}`;
 }
 
-/** Google Analytics só é carregado após consentimento explícito. */
+/** A tag do Google (gtag.js) só é carregada após consentimento explícito. */
 function loadGoogleAnalytics() {
   if (!analyticsId || window.__cavaxAnalytics) return;
   window.__cavaxAnalytics = true;
@@ -252,7 +254,8 @@ function openBanner(customize = false) {
   options.analytics.checked = Boolean(consent?.analytics);
   banner.querySelector('[data-cookie-action="save"]').hidden = !customize;
   banner.querySelector('[data-cookie-action="customize"]').hidden = customize;
-  banner.querySelector('button')?.focus();
+  // Aberto sozinho (1ª visita) não rouba o foco: o primeiro Tab continua no "Pular para o conteúdo".
+  if (customize) banner.querySelector('button')?.focus();
 }
 function closeBanner() {
   if (banner) banner.hidden = true;
