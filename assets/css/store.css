@@ -473,6 +473,8 @@ button.text-link:disabled{color:#666;cursor:not-allowed;text-decoration:none}
 .coupon-form{margin:14px 0 4px;display:grid;gap:6px}
 .coupon-form label{font-weight:700;font-size:.86rem}
 .coupon-row{display:flex;gap:8px}
+.coupon-form .optional{font-weight:400;color:#8f8f89}
+.creator-form{margin-top:4px}
 .coupon-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
 .coupon-status{color:var(--muted,#a9a9a9);font-size:.8rem;min-height:1em}
 

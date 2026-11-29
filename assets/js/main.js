@@ -28,6 +28,7 @@ document.addEventListener('keydown', (event) => {
 
 // ---------- Animações (revelação, cena 3D do hero, tilt, diagramas): ver lib/motion.js ----------
 import './lib/motion.js';
+import { captureCreatorRef } from './lib/creator-ref.js';
 
 // ---------- Vídeo do VATEC OS: toca (sem som) quando a seção está visível ----------
 const productVideo = document.getElementById('cavaxProductVideo');
@@ -307,3 +308,6 @@ document.querySelectorAll('[data-video-embed]').forEach((box) => {
     box.replaceChildren(iframe);
   });
 });
+
+// Link de criador de conteúdo (?ref=CODIGO): guarda o código para o checkout e conta o clique.
+captureCreatorRef();

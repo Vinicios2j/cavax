@@ -2,6 +2,7 @@ import { api, setCsrf, formatBRL, escapeHtml, showFieldErrors, setStatus, orderU
 import { cart } from './lib/cart.js';
 import { emit } from './lib/track.js';
 import { legalVersions, preloadLegal } from './lib/legal.js';
+import { storedCreatorCode } from './lib/creator-ref.js';
 
 preloadLegal();
 
@@ -77,6 +78,47 @@ couponInput.addEventListener('keydown', (e) => {
   e.preventDefault(); // não envia o formulário do pedido
   applyCoupon(couponInput.value);
 });
+
+// Código de criador de conteúdo (opcional): só credita o criador, não dá desconto.
+let creator = null; // { code, name }
+const creatorBox = document.createElement('div');
+creatorBox.className = 'coupon-form creator-form';
+creatorBox.innerHTML = `<label for="creatorCode">Código de criador <span class="optional">(opcional)</span></label>
+  <div class="coupon-row"><input id="creatorCode" name="creatorCode" maxlength="20" autocomplete="off" spellcheck="false" autocapitalize="characters" data-no-track aria-describedby="creatorStatus">
+  <button class="btn btn-outline" type="button" data-creator-apply>Aplicar</button></div>
+  <small class="coupon-status" id="creatorStatus" data-error-for="creatorCode" aria-live="polite"></small>`;
+couponBox.insertAdjacentElement('afterend', creatorBox);
+const creatorInput = creatorBox.querySelector('#creatorCode');
+const creatorStatus = creatorBox.querySelector('#creatorStatus');
+async function applyCreator(code) {
+  const clean = String(code || '').trim().toUpperCase();
+  creator = null;
+  creatorInput.value = clean;
+  if (!clean) {
+    creatorStatus.textContent = '';
+    return;
+  }
+  if (!/^[A-Z0-9-]{3,20}$/.test(clean)) {
+    creatorStatus.textContent = 'Código de criador inválido.';
+    return;
+  }
+  try {
+    const { data } = await api(`/creators/check?code=${encodeURIComponent(clean)}`);
+    if (data.valid) {
+      creator = { code: data.code, name: data.name };
+      creatorStatus.textContent = `Código de ${data.name} aplicado. Obrigado por apoiar!`;
+    } else creatorStatus.textContent = 'Código de criador não encontrado. Confira ou deixe em branco.';
+  } catch (error) {
+    creatorStatus.textContent = error.message;
+  }
+}
+creatorBox.querySelector('[data-creator-apply]').addEventListener('click', () => applyCreator(creatorInput.value));
+creatorInput.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  applyCreator(creatorInput.value);
+});
+if (storedCreatorCode()) applyCreator(storedCreatorCode());
 
 async function loadSummary() {
   const items = cart.items();
@@ -180,6 +222,8 @@ form.addEventListener('submit', async (event) => {
     paymentMethod: f.paymentMethod || '',
     notes: f.notes || null,
     couponCode: coupon ? coupon.code : null,
+    // Se a pessoa digitou e não clicou em Aplicar, o servidor confere do mesmo jeito.
+    creatorCode: creator ? creator.code : creatorInput.value.trim().toUpperCase() || null,
     acceptTerms: form.acceptTerms.checked,
     legalVersions: legalVersions(['terms_of_purchase', 'returns', 'privacy'])
   };
