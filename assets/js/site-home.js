@@ -48,7 +48,7 @@ async function loadFeatured() {
   const section = document.querySelector('[data-dynamic="featured"]');
   if (!section) return;
   try {
-    const { data } = await api('/products?featured=true&perPage=4&sort=destaque');
+    const { data } = await api('/products?featured=true&perPage=6&sort=destaque');
     if (!data.length) return;
     section.querySelector('[data-featured-grid]').innerHTML = data.map(productCardHtml).join('');
     section.hidden = false;

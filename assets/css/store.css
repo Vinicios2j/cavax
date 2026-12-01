@@ -56,6 +56,8 @@ mark.pending{background:rgba(201,165,76,.16);color:var(--gold2);padding:0 4px;bo
 .pagination a:hover{border-color:var(--gold);color:var(--gold)}
 .pagination [aria-current]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
 .store-teaser{background:#0b0b0b;border-bottom:1px solid var(--line)}
+/* Página inicial: até 6 destaques em 3 colunas (2 linhas cheias); no celular segue a grade da loja. */
+@media(min-width:761px){.store-teaser .product-grid{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------- Produto ---------- */
 .product-section{padding-top:120px}
