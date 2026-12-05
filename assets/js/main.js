@@ -4,6 +4,53 @@ import { cart, updateBadge, enableServerSync } from './lib/cart.js';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Navegação ----------
+
+// ------------------------------------------------------------------ tema de Natal
+// Liga sozinho de 1º de dezembro a 6 de janeiro (Dia de Reis) e desliga depois — sem precisar de deploy.
+// Só decoração: nada é gravado, nenhuma requisição externa; a neve respeita "reduzir movimento".
+const isNatal = (d = new Date()) => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6);
+if (isNatal()) {
+  document.documentElement.classList.add('is-natal');
+  const hero = document.querySelector('.page-home .hero');
+  const heroCopy = hero?.querySelector('.hero-copy');
+  if (heroCopy && !heroCopy.querySelector('.natal-badge')) {
+    const badge = document.createElement('a');
+    badge.className = 'natal-badge';
+    badge.href = '/loja/';
+    badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>';
+    badge.append('Especial de Natal ');
+    const more = document.createElement('span');
+    more.textContent = '· ver soluções na loja';
+    badge.append(more);
+    heroCopy.prepend(badge);
+  }
+  if (hero && !reduceMotion && !hero.querySelector('.natal-snow')) {
+    const snow = document.createElement('div');
+    snow.className = 'natal-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    const flakes = window.innerWidth < 760 ? 18 : 34;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < flakes; i += 1) {
+      const f = document.createElement('i');
+      f.style.setProperty('--x', `${rnd(0, 100).toFixed(2)}%`);
+      f.style.setProperty('--s', `${rnd(2, 5).toFixed(1)}px`);
+      f.style.setProperty('--o', rnd(0.25, 0.7).toFixed(2));
+      f.style.setProperty('--d', `${rnd(9, 18).toFixed(1)}s`);
+      f.style.setProperty('--delay', `-${rnd(0, 18).toFixed(1)}s`);
+      f.style.setProperty('--drift', `${rnd(-40, 40).toFixed(0)}px`);
+      snow.append(f);
+    }
+    hero.prepend(snow);
+  }
+  const lojaTitle = document.getElementById('lojaTitle');
+  if (lojaTitle && !lojaTitle.previousElementSibling?.classList.contains('natal-eyebrow')) {
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'natal-eyebrow';
+    eyebrow.append(document.createElement('i'), 'Especial de Natal');
+    lojaTitle.before(eyebrow);
+  }
+}
+
 const nav = document.getElementById('nav');
 const toggle = document.getElementById('menuToggle');
 const links = document.getElementById('navLinks');

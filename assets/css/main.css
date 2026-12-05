@@ -581,3 +581,24 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
   .motion-ready .reveal:not(.visible),.motion-ready .manifesto-content .w:not(.on){opacity:1;transform:none}
   .motion-ready .clip-reveal:not(.visible){clip-path:inset(0 0 0 0 round var(--radius-lg))}
 }
+
+/* ===================== Tema de Natal (liga sozinho de 1/12 a 6/1 — ver main.js) ===================== */
+.is-natal{--natal-red:#D2413A;--natal-green:#3E8E5E}
+.is-natal .nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--natal-red) 0 22px,var(--gold) 22px 30px,var(--natal-green) 30px 52px,var(--gold) 52px 60px);opacity:.85}
+.is-natal .hero::before{background:radial-gradient(60% 55% at 72% 46%,rgba(201,165,76,.12),transparent 70%),radial-gradient(45% 45% at 8% 92%,rgba(210,65,58,.10),transparent 70%),radial-gradient(35% 35% at 96% 6%,rgba(62,142,94,.08),transparent 70%)}
+.natal-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:7px 14px 7px 10px;border:1px solid rgba(210,65,58,.45);border-radius:999px;background:rgba(210,65,58,.10);color:var(--white);font-size:.82rem;font-weight:600;letter-spacing:.01em;text-decoration:none;transition:background-color .2s ease,border-color .2s ease}
+.natal-badge:hover{background:rgba(210,65,58,.18);border-color:rgba(210,65,58,.7)}
+.natal-badge:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.natal-badge svg{width:16px;height:16px;flex:none;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round}
+.natal-badge span{color:var(--gold2)}
+.natal-snow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.natal-snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);filter:blur(.4px);
+  animation:natal-fall var(--d) linear var(--delay) infinite;will-change:transform}
+@keyframes natal-fall{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(var(--drift),calc(100svh + 24px),0)}}
+.is-natal .hero-layout{position:relative;z-index:1}
+.section-intro .natal-eyebrow{grid-column:1/-1;margin-bottom:-12px}
+.natal-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--natal-red);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.natal-eyebrow i{width:24px;height:1px;background:var(--natal-red);display:inline-block}
+.is-natal .store-teaser{background:radial-gradient(50% 80% at 100% 0,rgba(210,65,58,.08),transparent 70%),radial-gradient(40% 70% at 0 100%,rgba(62,142,94,.07),transparent 70%),#0b0b0b}
+@media (prefers-reduced-motion:reduce){.natal-snow{display:none}}

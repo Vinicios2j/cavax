@@ -53,7 +53,7 @@ async function applyCoupon(code) {
     renderTotals();
     return;
   }
-  if (!/^[A-Z0-9-]{6,30}$/.test(clean)) {
+  if (!/^[A-Z0-9-]{4,30}$/.test(clean)) {
     couponStatus.textContent = 'Cupom inválido.';
     return;
   }
