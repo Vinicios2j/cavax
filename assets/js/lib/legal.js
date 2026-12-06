@@ -21,6 +21,6 @@ export function preloadLegal() {
 /** Versões que esta página mostrou, só dos documentos pedidos (ou undefined se não carregaram). */
 export function legalVersions(types) {
   if (!legalCache) return undefined;
-  const picked = Object.fromEntries(types.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(legalCache[t] || '')).map((t) => [t, legalCache[t]]));
+  const picked = Object.fromEntries(types.filter((t) => /^\d{4}-\d{2}-\d{2}(\.\d{1,2})?$/.test(legalCache[t] || '')).map((t) => [t, legalCache[t]]));
   return Object.keys(picked).length ? picked : undefined;
 }

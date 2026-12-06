@@ -602,3 +602,19 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .natal-eyebrow i{width:24px;height:1px;background:var(--natal-red);display:inline-block}
 .is-natal .store-teaser{background:radial-gradient(50% 80% at 100% 0,rgba(210,65,58,.08),transparent 70%),radial-gradient(40% 70% at 0 100%,rgba(62,142,94,.07),transparent 70%),#0b0b0b}
 @media (prefers-reduced-motion:reduce){.natal-snow{display:none}}
+
+/* Bloco institucional do rodapé (dados do CCMEI) */
+.footer-company{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 28px;padding:26px 0;border-top:1px solid var(--line)}
+.footer-company-brand{display:flex;flex-direction:column;gap:8px}
+.footer-company-name{font:600 1.5rem var(--display);letter-spacing:.32em;color:var(--white)}
+.footer-company-tag{font-size:.72rem;letter-spacing:.28em;color:var(--gold2)}
+.footer-company-badge{display:flex;align-items:center;gap:10px;color:var(--white);margin-bottom:4px}
+.footer-company-badge .i{width:22px;height:22px;stroke:var(--gold2);fill:none;stroke-width:1.6;flex:0 0 auto}
+.footer-company-sub{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+.footer-company-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-bottom:14px}
+.footer-company-data div{min-width:0}
+.footer-company-data dt{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.footer-company-data dd{color:var(--text);font-size:.9rem;overflow-wrap:anywhere}
+.footer-company .footer-contact-link{display:inline-flex;align-items:center;gap:6px}
+@media (min-width:900px){.footer-company-data .wide{grid-column:span 2}}
+@media (max-width:720px){.footer-company{grid-template-columns:1fr;gap:16px}.footer-company-name{font-size:1.25rem}}

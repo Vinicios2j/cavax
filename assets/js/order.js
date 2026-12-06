@@ -1,6 +1,7 @@
 import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js';
 import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js';
 import { trackingAllowed, pushEvent } from './lib/gtm.js';
+import { cardSectionHtml, mountCard } from './lib/card.js';
 
 // Sessão do cliente (para o token CSRF das ações).
 const ready = api('/customers/me')
@@ -8,10 +9,29 @@ const ready = api('/customers/me')
   .catch(() => {});
 
 // ---------- Site estático: o pedido é montado no navegador (?c=código&t=token) ----------
+function pixBlock(pix) {
+  const expires = pix.expiresAt ? new Date(pix.expiresAt) : null;
+  return `<section class="pix-box" aria-labelledby="pixTitle">
+    <h2 id="pixTitle">Pague com PIX</h2>
+    <ol class="pix-steps"><li>Abra o app do seu banco e escolha pagar com PIX.</li><li>Escaneie o QR Code ou cole o código abaixo.</li><li>Pronto! Esta página atualiza sozinha quando o pagamento for confirmado.</li></ol>
+    <div class="pix-grid">
+      ${pix.qrCodeImage && /^data:image\/(png|jpeg);base64,/.test(pix.qrCodeImage) ? `<img class="pix-qr" src="${escapeHtml(pix.qrCodeImage)}" alt="QR Code PIX para pagamento do pedido" width="220" height="220">` : ''}
+      <div class="pix-code">
+        <label for="pixCode">PIX copia e cola</label>
+        <textarea id="pixCode" readonly rows="4">${escapeHtml(pix.qrCode)}</textarea>
+        <button type="button" class="btn btn-primary" data-copy-pix>Copiar código PIX</button>
+        ${expires ? `<p class="pix-expires">Válido até <strong>${expires.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}</strong> de ${expires.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.</p>` : ''}
+        ${/^https:\/\//.test(pix.ticketUrl || '') ? `<a class="text-link" href="${escapeHtml(pix.ticketUrl)}" target="_blank" rel="noopener">Abrir no Mercado Pago ↗</a>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
 async function renderStaticOrder(root) {
   const qs = new URLSearchParams(location.search);
   const code = (qs.get('c') || '').trim().toUpperCase();
   const token = qs.get('t') || '';
+  const paymentId = qs.get('payment_id') || qs.get('collection_id') || '';
   const title = document.querySelector('[data-order-title]');
   if (!/^[A-Z0-9-]{4,40}$/.test(code)) {
     title.textContent = 'Pedido não encontrado.';
@@ -21,15 +41,7 @@ async function renderStaticOrder(root) {
   await ready;
   const q = new URLSearchParams();
   if (token) q.set('t', token);
-  // Retorno da InfinitePay: o servidor confere a transação na InfinitePay (a URL sozinha não aprova nada).
-  const ipTx = qs.get('transaction_nsu') || '';
-  const ipSlug = qs.get('slug') || '';
-  const fromInfinitePay = /^[A-Za-z0-9_-]{1,100}$/.test(ipTx) && /^[A-Za-z0-9_-]{1,100}$/.test(ipSlug);
-  if (fromInfinitePay) {
-    q.set('transaction_nsu', ipTx);
-    q.set('slug', ipSlug);
-    if (/^[A-Za-z0-9-]{1,40}$/.test(qs.get('order_nsu') || '')) q.set('order_nsu', qs.get('order_nsu'));
-  }
+  if (/^\d{1,20}$/.test(paymentId)) q.set('payment_id', paymentId);
   let order;
   let settings;
   try {
@@ -39,8 +51,12 @@ async function renderStaticOrder(root) {
     root.innerHTML = `<p class="muted-line">${error.status === 404 || error.status === 403 ? 'Entre na sua conta para ver os seus pedidos.' : escapeHtml(error.message)}</p><p><a class="btn btn-outline" href="/conta/">Minha conta</a></p>`;
     return;
   }
-  const paymentsEnabled = Boolean(settings.payments?.online);
+  const paymentsEnabled = Boolean(settings.payments?.online ?? settings.payments?.mercadoPago);
+  const cardOn = Boolean(settings.payments?.card);
+  // Cartão no site: pedidos de cartão (e antigos, de outros gateways) que ainda aguardam pagamento.
+  const isCard = order.paymentChoice !== 'pix';
   const pending = order.status === 'pendente';
+  const pix = order.pix;
   document.querySelector('[data-order-kicker]').textContent = `PEDIDO ${order.code}`;
   title.textContent = pending ? 'Pedido recebido!' : order.statusLabel;
   document.querySelector('[data-order-lead]').textContent = `Obrigado, ${String(order.customerName || '').split(' ')[0]}. Guarde o código ${order.code} para acompanhar seu pedido.`;
@@ -48,15 +64,17 @@ async function renderStaticOrder(root) {
   root.innerHTML = `
     <div class="order-status">
       <p><span class="status-pill status-${escapeHtml(order.status)}">${escapeHtml(order.statusLabel)}</span> <span class="status-pill">${escapeHtml(order.paymentLabel)}</span></p>
-      ${fromInfinitePay && pending ? '<p class="notice">Estamos aguardando a confirmação da InfinitePay. Esta página atualiza sozinha.</p>' : ''}
+      ${paymentId && pending ? '<p class="notice">Estamos aguardando a confirmação do Mercado Pago. Esta página atualiza sozinha.</p>' : ''}
       <p class="muted-line">Forma de pagamento escolhida: <strong>${escapeHtml(order.paymentChoiceLabel)}</strong></p>
-      ${order.installments ? `<p class="muted-line">Parcelamento escolhido ${order.paymentChoice === 'mercadopago' ? 'no Mercado Pago' : 'na InfinitePay'}: <strong>${Number(order.installments.count)}x</strong>${order.installments.totalPaidCents ? ` · total pago ${formatBRL(order.installments.totalPaidCents)}` : ''}</p>` : ''}
-      ${pending && paymentsEnabled ? `<form data-pay-form data-code="${escapeHtml(order.code)}" data-token="${escapeHtml(token)}">
-          <button class="btn btn-primary" type="submit">Pagar agora (Pix ou cartão) na InfinitePay <span aria-hidden="true">↗</span></button>
+      ${order.installments ? `<p class="muted-line">Parcelamento no cartão: <strong>${Number(order.installments.count)}x</strong>${order.installments.totalPaidCents ? ` · total pago ${formatBRL(order.installments.totalPaidCents)}` : ''}</p>` : ''}
+      ${pending && pix ? pixBlock(pix) : ''}
+      ${pending && paymentsEnabled && isCard && cardOn && !pix ? cardSectionHtml(order) : ''}
+      ${pending && paymentsEnabled && !pix ? `<form data-pay-form data-code="${escapeHtml(order.code)}" data-token="${escapeHtml(token)}">
+          <button class="btn ${isCard && cardOn ? 'btn-outline' : 'btn-primary'}" type="submit">${isCard && cardOn ? 'Prefiro pagar com PIX' : 'Gerar PIX para pagamento'}</button>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>` : ''}
       ${pending ? `<div data-order-poll data-code="${escapeHtml(order.code)}" data-token="${escapeHtml(token)}" hidden></div>` : ''}
-      ${pending && !paymentsEnabled ? '<p class="notice notice-warning">O pagamento online ainda não está disponível. Nossa equipe entrará em contato pelo e-mail ou telefone informados para combinar o pagamento.</p>' : ''}
+      ${pending && !paymentsEnabled && !pix ? '<p class="notice notice-warning">O pagamento online ainda não está disponível. Nossa equipe entrará em contato pelo e-mail ou telefone informados para combinar o pagamento.</p>' : ''}
     </div>
     <table class="order-table">
       <caption class="sr-only">Itens do pedido ${escapeHtml(order.code)}</caption>
@@ -75,6 +93,11 @@ async function renderStaticOrder(root) {
     ${contractSectionHtml(order)}
     <p><a class="btn btn-outline" href="/loja/">Voltar à loja</a> <a class="text-link" href="/conta/">Minha conta</a></p>`;
   reportPurchase(order, token);
+  const cardRoot = root.querySelector('[data-card-pay]');
+  if (cardRoot) {
+    await ready;
+    mountCard(cardRoot, { code: order.code, token, onDone: () => setTimeout(() => window.location.reload(), 1500) });
+  }
 }
 
 /**
@@ -105,7 +128,7 @@ async function reportPurchase(order, token) {
 }
 
 function wire() {
-  // Ir para a página de pagamento da InfinitePay
+  // Gerar PIX (também a alternativa para quem escolheu cartão)
   const form = document.querySelector('[data-pay-form]');
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -123,6 +146,17 @@ function wire() {
     }
   });
 
+  // Copiar código PIX
+  document.querySelector('[data-copy-pix]')?.addEventListener('click', async () => {
+    const field = document.getElementById('pixCode');
+    try {
+      await navigator.clipboard.writeText(field.value);
+    } catch {
+      field.select();
+      document.execCommand('copy');
+    }
+    toast('Código PIX copiado! Cole no app do seu banco.');
+  });
 
   // Acompanha o pagamento: quando o status mudar, recarrega a página.
   const poll = document.querySelector('[data-order-poll]');

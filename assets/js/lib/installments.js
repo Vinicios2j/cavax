@@ -1,6 +1,6 @@
-// Formas de pagamento na página do produto (InfinitePay).
-// A InfinitePay não tem consulta pública de parcelas: o cliente vê parcelas e juros na página de pagamento dela.
-// Por isso aqui NÃO aparecem valores de parcela — só as formas aceitas e o máximo (dados da API da CAVAX).
+// Simulador de parcelamento da página do produto.
+// A tabela vem da API da CAVAX: as condições que a CAVAX cadastrou no produto (sem juros até N parcelas e juros ao
+// mês acima disso), calculadas no servidor. É exatamente o que será cobrado no cartão — nada é inventado aqui.
 import { api } from './api.js';
 
 function el(tag, attrs = {}, text) {
@@ -10,25 +10,46 @@ function el(tag, attrs = {}, text) {
   return node;
 }
 
-export async function mountInstallments(box) {
+export async function mountInstallments(box, { formatBRL }) {
   const slug = box.dataset.slug;
   if (box.dataset.enabled === 'false') {
-    box.replaceChildren(el('p', { class: 'inst-note' }, 'Este produto não tem parcelamento: pagamento à vista no cartão ou no Pix.'));
+    box.replaceChildren(el('p', { class: 'inst-note' }, 'Este produto não tem parcelamento: pagamento à vista no cartão ou no PIX.'));
     return;
   }
+  box.replaceChildren(el('p', { class: 'inst-loading' }, 'Carregando condições de parcelamento…'));
   let data;
   try {
     ({ data } = await api(`/products/${encodeURIComponent(slug)}/installments`));
   } catch {
-    data = { maxInstallments: 12 };
+    data = { available: false };
   }
-  if (data.enabled === false) {
-    box.replaceChildren(el('p', { class: 'inst-note' }, 'Este produto não tem parcelamento: pagamento à vista no cartão ou no Pix.'));
+  const title = el('h2', { class: 'inst-title' }, 'Formas de pagamento');
+  if (data.enabled === false || !data.available || !data.options?.length) {
+    box.replaceChildren(title, el('p', { class: 'inst-note' }, 'PIX ou cartão de crédito à vista. Os dados do cartão são digitados em campos seguros do Mercado Pago.'));
     return;
   }
-  const max = Number(data.maxInstallments) || 12;
-  box.replaceChildren(
-    el('h2', { class: 'inst-title' }, 'Formas de pagamento'),
-    el('p', { class: 'inst-note' }, `Pix ou cartão em até ${max}x pela InfinitePay. Os valores das parcelas e eventuais juros são mostrados na página de pagamento da InfinitePay, conforme o seu cartão.`)
-  );
+
+  const id = `inst-${Math.random().toString(36).slice(2, 7)}`;
+  const label = el('label', { for: id }, 'Simular parcelamento no cartão');
+  const select = el('select', { id, 'aria-describedby': `${id}-out ${id}-note` });
+  for (const o of data.options) {
+    select.append(el('option', { value: String(o.installments) }, `${o.installments}x de ${formatBRL(o.installmentCents)}${o.interestFree ? ' sem juros' : ' com juros'}`));
+  }
+  const out = el('dl', { class: 'inst-out', id: `${id}-out`, 'aria-live': 'polite' });
+  const show = () => {
+    const o = data.options.find((x) => String(x.installments) === select.value) || data.options[0];
+    const rows = [
+      ['Parcelas', `${o.installments}x de ${formatBRL(o.installmentCents)}`],
+      ['Juros', o.interestFree ? 'Sem juros' : `${String(o.ratePercent).replace('.', ',')}% ao mês (${formatBRL(o.interestCents)} no total)`],
+      ['Total a pagar', formatBRL(o.totalCents)]
+    ];
+    out.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+  };
+  select.addEventListener('change', show);
+  const freeMax = data.options.filter((o) => o.interestFree).at(-1);
+  const highlight = el('p', { class: 'inst-highlight' }, freeMax && freeMax.installments > 1 ? `Até ${freeMax.installments}x sem juros no cartão` : `Até ${data.options.at(-1).installments}x no cartão`);
+  const note = el('p', { class: 'inst-note', id: `${id}-note` }, `${data.label ? `${data.label[0].toUpperCase()}${data.label.slice(1)}. ` : ''}Valores calculados pela CAVAX e cobrados exatamente assim no cartão, que você digita no site em campos seguros do Mercado Pago.`);
+  box.replaceChildren(title, highlight, el('div', { class: 'field inst-field' }), out, note);
+  box.querySelector('.inst-field').append(label, select);
+  show();
 }

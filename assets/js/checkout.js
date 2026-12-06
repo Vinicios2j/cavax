@@ -13,8 +13,6 @@ const summaryEl = document.querySelector('[data-cart-summary]');
 const submit = form.querySelector('button[type="submit"]');
 
 let lastCart = null;
-// Pagamento: InfinitePay (Pix e cartão na página de pagamento dela).
-const gateway = 'infinitepay';
 // Cupom: o navegador só mostra a estimativa; o servidor valida dono, validade, uso único e recalcula.
 let coupon = null; // { code, percent, discountCents }
 const COUPON_KEY = 'cavax_coupon';
@@ -35,7 +33,7 @@ function renderTotals() {
     <dt>Frete</dt><dd>${lastCart.shipping.mode === 'a_combinar' ? 'A combinar' : formatBRL(lastCart.shipping.cents)}</dd>
     <dt class="total">Total</dt><dd class="total">${formatBRL(total)}</dd>
     ${coupon && pix && !useCoupon ? `<dt class="pix-hint">Cupom</dt><dd class="pix-hint">não aplicado: o desconto do PIX é maior</dd>` : ''}
-    ${!pix && !useCoupon && lastCart.pix.discountCents ? `<dt class="pix-hint">${gateway === 'infinitepay' ? 'Pagando no Pix' : 'No PIX'}</dt><dd class="pix-hint">${formatBRL(lastCart.pix.totalCents)}</dd>` : ''}`;
+    ${!pix && !useCoupon && lastCart.pix.discountCents ? `<dt class="pix-hint">No PIX</dt><dd class="pix-hint">${formatBRL(lastCart.pix.totalCents)}</dd>` : ''}`;
 }
 
 // ---------- Resumo da contratação (serviços e produtos com condições comerciais) ----------
@@ -56,7 +54,7 @@ function contractHtml(lines) {
       .map((l) => {
         const c = l.contract;
         const pay = c.payment || {};
-        const payText = `Pix ou cartão na InfinitePay${pay.installmentsEnabled === false ? ' (cartão sem parcelamento combinado)' : ', cartão em até 12x'} — parcelas e juros confirmados na página de pagamento da InfinitePay`;
+        const payText = pix ? 'PIX à vista' : pay.installmentsEnabled ? `Cartão de crédito no site, em até ${Number(pay.maxInstallments)}x${pay.interestLabel ? ` (${pay.interestLabel})` : ''}; parcelas e total aparecem antes de você confirmar` : 'Cartão de crédito no site, à vista';
         return `<article class="cs-item">
           <header><strong>${l.quantity}× ${escapeHtml(l.name)}</strong><span>${formatBRL(l.totalCents)}</span></header>
           <p class="cs-pay"><span>Forma de pagamento:</span> ${escapeHtml(payText)}</p>
@@ -110,7 +108,7 @@ async function applyCoupon(code) {
   }
   await sessionReady;
   try {
-    const paymentMethod = form.querySelector('input[name="paymentMethod"]:checked')?.value || 'infinitepay';
+    const paymentMethod = form.querySelector('input[name="paymentMethod"]:checked')?.value || 'cartao';
     const { data } = await api('/customers/me/coupon/check', { method: 'POST', body: { code: clean, items: cart.items(), paymentMethod } });
     coupon = { code: data.code, percent: data.percent, discountCents: data.discountCents };
     sessionStorage.setItem(COUPON_KEY, data.code);
@@ -316,25 +314,13 @@ form.addEventListener('submit', async (event) => {
 
 loadSummary();
 
-/** Desconto do Pix (aplicado pela InfinitePay): mostra o selo e o aviso na opção de pagamento. */
-function showPixDiscount(pixPercent) {
-  const pct = Number(pixPercent);
-  const badge = form.querySelector('[data-pix-badge]');
-  const note = form.querySelector('[data-pix-note]');
-  if (!(pct > 0) || !badge) return;
-  badge.textContent = lastCart?.pix?.perProduct ? 'desconto no Pix' : `${String(pct).replace('.', ',')}% no Pix`;
-  badge.hidden = false;
-  if (note) note.hidden = false;
-}
-
 // Site estático: avisa se o pagamento online ainda não estiver ativo no servidor.
 if (IS_STATIC) {
   api('/site/settings')
     .then(({ data }) => {
       const off = document.querySelector('[data-payments-off]');
-      const online = data.payments?.online;
+      const online = data.payments?.online ?? data.payments?.mercadoPago;
       if (off) off.hidden = Boolean(online);
-      showPixDiscount(data.store?.pixDiscountPercent);
     })
     .catch(() => {});
 }

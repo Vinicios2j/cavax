@@ -37,21 +37,11 @@ function section(id, title, body, intro = '') {
   return `<section class="c-section" id="${id}" aria-labelledby="${id}-t"><div class="c-section-head"><h2 id="${id}-t">${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div>${body}</section>`;
 }
 
-// Pagamento: InfinitePay (Pix e cartão até 12x na página de pagamento dela).
-const gateway = 'infinitepay';
-const gatewayPelo = () => 'pela InfinitePay';
-const gatewayDo = () => 'da InfinitePay';
-
 function paymentSummary(p) {
   const pay = p.commercial?.payment || {};
   if (pay.installmentsEnabled === false) return 'Pagamento à vista no cartão ou no PIX.';
-  if (gateway === 'infinitepay') {
-    // Na InfinitePay o cliente escolhe até 12x; "sem juros" só quando a CAVAX configurou assim no produto.
-    const free = pay.installmentsEnabled === true && pay.interest === 'sem_juros' && Number(pay.maxInstallments) > 1 ? ` · sem juros até ${Number(pay.maxInstallments)}x` : '';
-    return `Pix ou cartão em até 12x pela InfinitePay${free}. Parcelas e juros são confirmados na página de pagamento.`;
-  }
-  if (pay.installmentsEnabled === true) return `Parcelamento no cartão em até ${Number(pay.maxInstallments)}x ${gatewayPelo()}${pay.interestLabel ? ` · ${escapeHtml(pay.interestLabel)}` : ''}.`;
-  return `Condições de parcelamento confirmadas no checkout ${gatewayDo()}.`;
+  if (pay.installmentsEnabled === true) return `Cartão de crédito em até ${Number(pay.maxInstallments)}x${pay.interestLabel ? ` · ${escapeHtml(pay.interestLabel)}` : ''}, digitado no site em campos seguros do Mercado Pago.`;
+  return 'PIX ou cartão de crédito, digitado no site em campos seguros do Mercado Pago.';
 }
 
 function commercialHtml(p) {
@@ -124,7 +114,7 @@ function ctaHtml(p) {
       ${priceHtml(p)}
       <p class="c-pay">${paymentSummary(p)}</p>
       <ul class="c-trust" role="list">
-        <li>${icon('incluido')}Pagamento processado ${gatewayPelo()}</li>
+        <li>${icon('incluido')}Pagamento processado pelo Mercado Pago (a CAVAX não guarda dados de cartão)</li>
         <li>${icon('incluido')}Resumo das condições antes de pagar</li>
         <li>${icon('incluido')}Acompanhamento do pedido na sua conta</li>
       </ul>
@@ -196,7 +186,7 @@ function render(p) {
     form?.requestSubmit();
   });
   const box = root.querySelector('[data-installments]');
-  if (box) mountInstallments(box);
+  if (box) mountInstallments(box, { formatBRL });
 }
 
 async function load() {

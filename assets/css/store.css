@@ -677,3 +677,18 @@ button.text-link:disabled{color:#666;cursor:not-allowed;text-decoration:none}
 .op-updates time{display:block;color:var(--muted);font-size:.78rem;margin-bottom:4px}
 .op-updates p{color:var(--text);font-size:.92rem;margin-top:4px}
 .op-file{color:var(--gold2);font-weight:600}
+
+/* Cartão no site (campos seguros do Mercado Pago) */
+.card-safe{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:rgba(201,165,76,.06);color:var(--soft);font-size:.9rem;line-height:1.5}
+.card-safe .i{flex:0 0 auto;width:22px;height:22px;margin-top:2px;stroke:var(--gold2);fill:none;stroke-width:1.6}
+.card-safe strong{color:var(--white)}
+.card-pay{margin:22px 0;padding:22px;border:1px solid var(--line2);border-radius:16px;background:var(--card)}
+.card-pay h2{font:600 1.15rem var(--display);margin-bottom:6px}
+.card-form{display:grid;gap:14px;max-width:520px}
+.card-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card-form .field{display:grid;gap:6px;min-width:0}
+.card-form label{font-size:.85rem;color:var(--soft)}
+.mp-field{height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2)}
+.mp-field iframe{width:100%;height:44px;border:0}
+.card-form select{max-width:100%}
+@media (max-width:420px){.card-row{grid-template-columns:1fr}.card-pay{padding:16px}}
