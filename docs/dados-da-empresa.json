@@ -1,0 +1,14 @@
+{
+  "_leia": "Dados públicos da empresa usados nos documentos legais do site. Campo vazio = continua aparecendo como [A PREENCHER]. Depois de editar: python3 scripts/dados-da-empresa.py --preencher && python3 scripts/dados-da-empresa.py --conferir",
+  "razao_social": "",
+  "nome_fantasia": "CAVAX Tecnologia e Inovação",
+  "cnpj": "70468751000112",
+  "endereco": "Rua Durvalino, 103, Ferraz de Vasconcelos/SP, CEP 08506-505",
+  "encarregado_nome": "",
+  "encarregado_email": "",
+  "foro": "",
+  "prazo_pagamento": "",
+  "prazos_entrega": "",
+  "prazos_retencao": "",
+  "condicoes_digitais_servicos": ""
+}
