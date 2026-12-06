@@ -37,11 +37,21 @@ function section(id, title, body, intro = '') {
   return `<section class="c-section" id="${id}" aria-labelledby="${id}-t"><div class="c-section-head"><h2 id="${id}-t">${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div>${body}</section>`;
 }
 
+// Gateway dos pedidos novos (de /site/settings): muda os textos de pagamento sem mudar o resto da página.
+let gateway = 'mercadopago';
+const gatewayPelo = () => (gateway === 'infinitepay' ? 'pela InfinitePay' : 'pelo Mercado Pago');
+const gatewayDo = () => (gateway === 'infinitepay' ? 'da InfinitePay' : 'do Mercado Pago');
+
 function paymentSummary(p) {
   const pay = p.commercial?.payment || {};
-  if (pay.installmentsEnabled === true) return `Parcelamento no cartão em até ${Number(pay.maxInstallments)}x pelo Mercado Pago${pay.interestLabel ? ` · ${escapeHtml(pay.interestLabel)}` : ''}.`;
   if (pay.installmentsEnabled === false) return 'Pagamento à vista no cartão ou no PIX.';
-  return 'Condições de parcelamento confirmadas no checkout do Mercado Pago.';
+  if (gateway === 'infinitepay') {
+    // Na InfinitePay o cliente escolhe até 12x; "sem juros" só quando a CAVAX configurou assim no produto.
+    const free = pay.installmentsEnabled === true && pay.interest === 'sem_juros' && Number(pay.maxInstallments) > 1 ? ` · sem juros até ${Number(pay.maxInstallments)}x` : '';
+    return `Pix ou cartão em até 12x pela InfinitePay${free}. Parcelas e juros são confirmados na página de pagamento.`;
+  }
+  if (pay.installmentsEnabled === true) return `Parcelamento no cartão em até ${Number(pay.maxInstallments)}x ${gatewayPelo()}${pay.interestLabel ? ` · ${escapeHtml(pay.interestLabel)}` : ''}.`;
+  return `Condições de parcelamento confirmadas no checkout ${gatewayDo()}.`;
 }
 
 function commercialHtml(p) {
@@ -114,7 +124,7 @@ function ctaHtml(p) {
       ${priceHtml(p)}
       <p class="c-pay">${paymentSummary(p)}</p>
       <ul class="c-trust" role="list">
-        <li>${icon('incluido')}Pagamento processado pelo Mercado Pago</li>
+        <li>${icon('incluido')}Pagamento processado ${gatewayPelo()}</li>
         <li>${icon('incluido')}Resumo das condições antes de pagar</li>
         <li>${icon('incluido')}Acompanhamento do pedido na sua conta</li>
       </ul>
@@ -195,7 +205,8 @@ async function load() {
     return;
   }
   try {
-    const { data } = await api(`/products/${slug}`);
+    const [{ data }, settings] = await Promise.all([api(`/products/${slug}`), api('/site/settings').catch(() => null)]);
+    if (settings?.data?.payments?.provider === 'infinitepay') gateway = 'infinitepay';
     render(data);
     // Galeria e "adicionar ao carrinho" (mesmo script das páginas do servidor).
     await import('./product.js');

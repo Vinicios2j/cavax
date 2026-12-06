@@ -1,5 +1,5 @@
 // Simulador de parcelamento da página do produto.
-// Os valores vêm da API da CAVAX, que consulta o Mercado Pago no servidor com as condições reais da conta
+// Os valores vêm da API da CAVAX, que consulta o gateway (Mercado Pago) no servidor com as condições reais da conta
 // (o navegador nunca vê credenciais). Se o Mercado Pago não responder, NÃO inventamos parcelas: só informamos
 // o máximo permitido e que os valores aparecem no checkout.
 import { api } from './api.js';
@@ -31,10 +31,10 @@ export async function mountInstallments(box, { formatBRL }) {
   const title = el('h2', { class: 'inst-title' }, 'Formas de pagamento');
   if (!data.available || !data.options?.length) {
     const max = data.maxInstallments || Number(box.dataset.max) || null;
-    box.replaceChildren(
-      title,
-      el('p', { class: 'inst-note' }, `${max ? `Parcelamento no cartão em até ${max}x pelo Mercado Pago. ` : ''}Os valores das parcelas e eventuais juros são mostrados no checkout do Mercado Pago, conforme o seu cartão.`)
-    );
+    const note = data.provider === 'infinitepay'
+      ? `Pix ou cartão em até ${max || 12}x pela InfinitePay. Os valores das parcelas e eventuais juros são mostrados na página de pagamento da InfinitePay, conforme o seu cartão.`
+      : `${max ? `Parcelamento no cartão em até ${max}x pelo Mercado Pago. ` : ''}Os valores das parcelas e eventuais juros são mostrados no checkout do Mercado Pago, conforme o seu cartão.`;
+    box.replaceChildren(title, el('p', { class: 'inst-note' }, note));
     return;
   }
 

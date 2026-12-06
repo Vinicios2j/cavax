@@ -3,6 +3,7 @@ import { cart } from './lib/cart.js';
 import { emit } from './lib/track.js';
 import { legalVersions, preloadLegal } from './lib/legal.js';
 import { storedCreatorCode } from './lib/creator-ref.js';
+import { pushOnce, ecommerceItems } from './lib/gtm.js';
 
 preloadLegal();
 
@@ -12,6 +13,9 @@ const summaryEl = document.querySelector('[data-cart-summary]');
 const submit = form.querySelector('button[type="submit"]');
 
 let lastCart = null;
+// Gateway dos pedidos novos (vem de /site/settings): 'infinitepay' ou 'mercadopago'.
+let gateway = 'mercadopago';
+const gatewayName = () => (gateway === 'infinitepay' ? 'InfinitePay' : 'Mercado Pago');
 // Cupom: o navegador só mostra a estimativa; o servidor valida dono, validade, uso único e recalcula.
 let coupon = null; // { code, percent, discountCents }
 const COUPON_KEY = 'cavax_coupon';
@@ -32,7 +36,7 @@ function renderTotals() {
     <dt>Frete</dt><dd>${lastCart.shipping.mode === 'a_combinar' ? 'A combinar' : formatBRL(lastCart.shipping.cents)}</dd>
     <dt class="total">Total</dt><dd class="total">${formatBRL(total)}</dd>
     ${coupon && pix && !useCoupon ? `<dt class="pix-hint">Cupom</dt><dd class="pix-hint">não aplicado: o desconto do PIX é maior</dd>` : ''}
-    ${!pix && !useCoupon && lastCart.pix.discountCents ? `<dt class="pix-hint">No PIX</dt><dd class="pix-hint">${formatBRL(lastCart.pix.totalCents)}</dd>` : ''}`;
+    ${!pix && !useCoupon && lastCart.pix.discountCents ? `<dt class="pix-hint">${gateway === 'infinitepay' ? 'Pagando no Pix' : 'No PIX'}</dt><dd class="pix-hint">${formatBRL(lastCart.pix.totalCents)}</dd>` : ''}`;
 }
 
 // ---------- Resumo da contratação (serviços e produtos com condições comerciais) ----------
@@ -53,7 +57,10 @@ function contractHtml(lines) {
       .map((l) => {
         const c = l.contract;
         const pay = c.payment || {};
-        const payText = pix ? 'PIX à vista' : pay.installmentsEnabled ? `Cartão pelo Mercado Pago, em até ${Number(pay.maxInstallments)}x (parcelas e juros confirmados no checkout do Mercado Pago)` : pay.installmentsEnabled === false ? 'Cartão pelo Mercado Pago, sem parcelamento' : 'Cartão pelo Mercado Pago (parcelas e juros confirmados no checkout)';
+        const g = gatewayName();
+        const payText = gateway === 'infinitepay'
+          ? `Pix ou cartão na InfinitePay${pay.installmentsEnabled === false ? ' (cartão sem parcelamento combinado)' : ', cartão em até 12x'} — parcelas e juros confirmados na página de pagamento da InfinitePay`
+          : pix ? 'PIX à vista' : pay.installmentsEnabled ? `Cartão pelo ${g}, em até ${Number(pay.maxInstallments)}x (parcelas e juros confirmados no checkout do ${g})` : pay.installmentsEnabled === false ? `Cartão pelo ${g}, sem parcelamento` : `Cartão pelo ${g} (parcelas e juros confirmados no checkout)`;
         return `<article class="cs-item">
           <header><strong>${l.quantity}× ${escapeHtml(l.name)}</strong><span>${formatBRL(l.totalCents)}</span></header>
           <p class="cs-pay"><span>Forma de pagamento:</span> ${escapeHtml(payText)}</p>
@@ -186,6 +193,9 @@ async function loadSummary() {
     renderTotals();
     renderContract();
     emit('checkout_start', { items: Math.min(50, data.lines.length) });
+    // Google: início real do checkout (carrinho calculado no servidor). Uma vez por carrinho nesta aba.
+    const signature = data.lines.map((l) => `${l.productId}x${l.quantity}`).join('-');
+    pushOnce(`checkout_${signature}`, 'begin_checkout', { ecommerce: { currency: 'BRL', value: data.subtotalCents / 100, items: ecommerceItems(data.lines) } }, { ecommerce: true });
     const saved = sessionStorage.getItem(COUPON_KEY);
     if (saved && !coupon) {
       couponInput.value = saved;
@@ -310,12 +320,44 @@ form.addEventListener('submit', async (event) => {
 
 loadSummary();
 
+/** InfinitePay: Pix e cartão ficam na mesma página de pagamento dela; o desconto Pix é aplicado lá. */
+function useInfinitePay(pixPercent) {
+  gateway = 'infinitepay';
+  const box = form.querySelector('.payment-methods');
+  if (!box || box.querySelector('input[value="infinitepay"]')) return;
+  box.querySelectorAll('.pay-option').forEach((el) => {
+    el.hidden = true;
+    el.querySelector('input').checked = false;
+  });
+  const label = document.createElement('label');
+  label.className = 'pay-option';
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'paymentMethod', value: 'infinitepay', checked: true });
+  const span = document.createElement('span');
+  const strong = document.createElement('strong');
+  strong.textContent = 'Pix ou cartão de crédito';
+  const pct = Number(pixPercent);
+  if (pct > 0) {
+    const badge = Object.assign(document.createElement('em'), { className: 'pix-badge', textContent: lastCart?.pix?.perProduct ? 'desconto no Pix' : `${String(pct).replace('.', ',')}% no Pix` });
+    strong.append(' ', badge);
+  }
+  const small = document.createElement('small');
+  small.textContent = `Pagamento seguro no ambiente da InfinitePay: Pix na hora ou cartão em até 12x.${pct > 0 ? ' O desconto do Pix é aplicado na página da InfinitePay (não acumula com cupom).' : ''}`;
+  span.append(strong, small);
+  label.append(input, span);
+  box.querySelector('[data-error-for="paymentMethod"]').before(label);
+  updateCpfHint();
+  renderTotals();
+  renderContract();
+}
+
 // Site estático: avisa se o pagamento online ainda não estiver ativo no servidor.
 if (IS_STATIC) {
   api('/site/settings')
     .then(({ data }) => {
       const off = document.querySelector('[data-payments-off]');
-      if (off) off.hidden = Boolean(data.payments?.mercadoPago);
+      const online = data.payments?.online ?? data.payments?.mercadoPago;
+      if (off) off.hidden = Boolean(online);
+      if (data.payments?.provider === 'infinitepay') useInfinitePay(data.store?.pixDiscountPercent);
     })
     .catch(() => {});
 }

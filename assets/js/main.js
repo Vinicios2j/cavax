@@ -1,5 +1,6 @@
 import { api, setCsrf, showFieldErrors, setStatus, toast } from './lib/api.js';
 import { cart, updateBadge, enableServerSync } from './lib/cart.js';
+import { GTM_ID, readConsent, saveConsent, loadGtm, revokeGoogle, pushEvent } from './lib/gtm.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -202,6 +203,8 @@ if (form) {
     setStatus(form, 'Enviando…');
     try {
       await api('/contact', { method: 'POST', body: payload });
+      // Conversão "lead": só depois que a API registrou o pedido de orçamento. Sem nome, e-mail, telefone ou mensagem.
+      pushEvent('generate_lead', { lead_source: 'formulario_orcamento', lead_channel: channel === 'whatsapp' ? 'whatsapp' : 'site', lead_service: payload.service || 'nao_informado' });
       showFieldErrors(form, []);
       setStatus(form, 'Mensagem enviada! Nossa equipe retornará assim que possível.', 'success');
       if (popup) {
@@ -228,45 +231,8 @@ if (form) {
 // ---------- Consentimento de cookies (LGPD) ----------
 // Duas finalidades separadas: essenciais (sempre ativos: sessão, carrinho, CSRF) e medição de audiência
 // (opcional: analytics first-party da CAVAX e a tag do Google Ads/Analytics). Nada opcional roda antes do "sim".
-const CONSENT_COOKIE = 'cavax_consent';
-const CONSENT_VERSION = 3; // muda quando a finalidade/descrição muda → pede de novo
-// ID da tag do Google (Ads AW-… ou GA G-…): <meta name="cavax-google-tag"> das páginas, ou data-analytics-id.
-const tagMeta = document.querySelector('meta[name="cavax-google-tag"]')?.content;
-const analyticsId = [document.body.dataset.analyticsId, tagMeta].find((id) => /^(AW|G)-[A-Z0-9]{4,20}$/.test(id || ''));
+// Consentimento, GTM e Modo de Consentimento ficam em lib/gtm.js (o padrão "negado" já foi definido no import).
 let firstParty = { enabled: false, heatmap: true };
-
-function readConsent() {
-  const match = document.cookie.match(/(?:^|;\s*)cavax_consent=([^;]+)/);
-  if (!match) return null;
-  try {
-    const c = JSON.parse(decodeURIComponent(match[1]));
-    return c && c.v === CONSENT_VERSION ? c : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveConsent(consent) {
-  const value = encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, analytics: Boolean(consent.analytics), date: new Date().toISOString().slice(0, 10) }));
-  const secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax${secure}`;
-}
-
-/** A tag do Google (gtag.js) só é carregada após consentimento explícito. */
-function loadGoogleAnalytics() {
-  if (!analyticsId || window.__cavaxAnalytics) return;
-  window.__cavaxAnalytics = true;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analyticsId)}`;
-  document.head.appendChild(script);
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag() {
-    window.dataLayer.push(arguments); // eslint-disable-line prefer-rest-params
-  };
-  window.gtag('js', new Date());
-  window.gtag('config', analyticsId, { anonymize_ip: true });
-}
 
 function pageContext() {
   const product = document.querySelector('[data-product-slug]')?.dataset.productSlug;
@@ -274,11 +240,12 @@ function pageContext() {
 }
 
 async function loadAnalytics({ flush = false } = {}) {
-  loadGoogleAnalytics();
-  if (!firstParty.enabled) return;
+  loadGtm();
+  if (!firstParty.enabled || !readConsent()?.analytics) return;
   const tracker = await import('./lib/analytics.js');
   // flush: eventos desta página antes do carregamento só valem se o consentimento já existia.
   tracker.start({ heatmap: firstParty.heatmap, page: pageContext(), flush });
+  window.__cavaxAnalyticsStarted = true;
   document.dispatchEvent(new CustomEvent('analytics:ready', { detail: tracker }));
 }
 
@@ -299,6 +266,7 @@ function openBanner(customize = false) {
   const options = banner.querySelector('#cookieOptions');
   options.hidden = !customize;
   options.analytics.checked = Boolean(consent?.analytics);
+  if (options.ads) options.ads.checked = Boolean(consent?.ads);
   banner.querySelector('[data-cookie-action="save"]').hidden = !customize;
   banner.querySelector('[data-cookie-action="customize"]').hidden = customize;
   // Aberto sozinho (1ª visita) não rouba o foco: o primeiro Tab continua no "Pular para o conteúdo".
@@ -313,20 +281,25 @@ banner?.addEventListener('click', (event) => {
   if (!action) return;
   if (action === 'customize') return openBanner(true);
   const before = readConsent();
-  const analytics = action === 'accept' ? true : action === 'reject' ? false : banner.querySelector('#cookieOptions').analytics.checked;
-  saveConsent({ analytics });
+  const opts = banner.querySelector('#cookieOptions');
+  const pick = (name) => (action === 'accept' ? true : action === 'reject' ? false : Boolean(opts[name]?.checked));
+  const choice = { analytics: pick('analytics'), ads: pick('ads') };
+  saveConsent(choice);
   closeBanner();
-  if (analytics) loadAnalytics();
-  else {
-    // Revogação: apaga identificadores e pede ao servidor para apagar os eventos deste navegador.
-    revokeAnalytics();
-    if (window.__cavaxAnalytics || before?.analytics) setTimeout(() => location.reload(), 300);
+  // Recusa ou revogação de algo que estava ativo: consentimento negado no Google, cookies apagados e recarrega.
+  const revokedAnalytics = !choice.analytics && (before?.analytics || window.__cavaxAnalyticsStarted);
+  const revokedGoogle = window.__cavaxGtm && (!choice.analytics || !choice.ads);
+  if (!choice.analytics) revokeAnalytics();
+  if (!choice.ads || !choice.analytics) revokeGoogle();
+  if (revokedAnalytics || revokedGoogle) {
+    setTimeout(() => location.reload(), 300);
+    return;
   }
+  if (choice.analytics || choice.ads) loadAnalytics();
 });
 document.querySelectorAll('[data-cookie-preferences]').forEach((btn) => btn.addEventListener('click', () => openBanner(true)));
 
-const consent = readConsent();
-if (consent?.analytics) loadGoogleAnalytics();
+loadGtm(); // só carrega se já houver consentimento salvo
 // O banner só aparece quando existe medição opcional configurada (Google Analytics ou o analytics da CAVAX).
 api('/site/settings')
   .then(({ data }) => {
@@ -335,8 +308,8 @@ api('/site/settings')
   .catch(() => {})
   .finally(() => {
     const c = readConsent();
-    if (c?.analytics) loadAnalytics({ flush: true });
-    else if (!c && (analyticsId || firstParty.enabled)) openBanner(false);
+    if (c?.analytics || c?.ads) loadAnalytics({ flush: true });
+    else if (!c && (GTM_ID || firstParty.enabled)) openBanner(false);
   });
 
 // ---------- Vídeo "clique para carregar" ----------
@@ -361,3 +334,21 @@ document.querySelectorAll('[data-video-embed]').forEach((box) => {
 
 // Link de criador de conteúdo (?ref=CODIGO): guarda o código para o checkout e conta o clique.
 captureCreatorRef();
+
+// ---------- Clique no WhatsApp (dataLayer "whatsapp_click") ----------
+// Conta o clique efetivo em links do WhatsApp (não é venda nem lead). Sem número de telefone nem texto da mensagem.
+let lastWhatsapp = 0;
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  let host = '';
+  try {
+    host = new URL(link.href, location.href).hostname;
+  } catch {
+    return;
+  }
+  if (!/^(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)$/.test(host)) return;
+  if (Date.now() - lastWhatsapp < 1500) return; // duplo clique não conta duas vezes
+  const where = link.classList.contains('wa-float') ? 'botao_flutuante' : link.closest('header') ? 'cabecalho' : link.closest('footer') ? 'rodape' : link.closest('section[id]')?.id || 'pagina';
+  if (pushEvent('whatsapp_click', { link_location: where, page_path: location.pathname })) lastWhatsapp = Date.now();
+}, { capture: true });
