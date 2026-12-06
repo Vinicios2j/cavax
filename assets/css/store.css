@@ -689,6 +689,10 @@ button.text-link:disabled{color:#666;cursor:not-allowed;text-decoration:none}
 .card-form .field{display:grid;gap:6px;min-width:0}
 .card-form label{font-size:.85rem;color:var(--soft)}
 .mp-field{height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2)}
-.mp-field iframe{width:100%;height:44px;border:0}
+.mp-field{display:flex;align-items:center;overflow:hidden}
+/* O site usa color-scheme:dark; o iframe do Mercado Pago é claro. Com esquemas diferentes o navegador pinta o fundo do
+   iframe de branco. Declarando "light" no próprio iframe os esquemas combinam e o fundo fica transparente. */
+.mp-field iframe{width:100%;height:44px;border:0;color-scheme:light;background:transparent}
 .card-form select{max-width:100%}
 @media (max-width:420px){.card-row{grid-template-columns:1fr}.card-pay{padding:16px}}
+.mp-field:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,165,76,.18)}
