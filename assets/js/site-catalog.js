@@ -1,6 +1,6 @@
 // Loja do site estático: filtros, categorias, resultados e paginação a partir da API.
-import { api, escapeHtml, categoryUrl } from './lib/api.js';
-import { productCardHtml, setMeta } from './lib/render.js';
+import { api, escapeHtml, categoryUrl } from './lib/api.js?v=fc19d30e4b';
+import { productCardHtml, setMeta } from './lib/render.js?v=8be96b72de';
 
 const form = document.querySelector('[data-filter-form]');
 const results = document.querySelector('[data-results]');

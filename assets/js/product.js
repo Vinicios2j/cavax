@@ -1,6 +1,6 @@
-import { cart } from './lib/cart.js';
-import { toast } from './lib/api.js';
-import { emit } from './lib/track.js';
+import { cart } from './lib/cart.js?v=1dbfc91275';
+import { toast } from './lib/api.js?v=fc19d30e4b';
+import { emit } from './lib/track.js?v=0bf4939abb';
 
 // Produto desta página (para os eventos de analytics consentidos; só slug e id).
 function productRef() {

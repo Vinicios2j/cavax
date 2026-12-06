@@ -1,7 +1,7 @@
 // Programa de criadores: guarda o código do link (?ref=CODIGO) para preencher o checkout e conta o clique.
 // Fica só neste navegador (localStorage "cavax_ref", 30 dias). O servidor soma 1 no contador do dia do
 // criador e não guarda nada sobre quem clicou.
-import { api } from './api.js';
+import { api } from './api.js?v=fc19d30e4b';
 
 const KEY = 'cavax_ref';
 const CLICKED = 'cavax_ref_click';

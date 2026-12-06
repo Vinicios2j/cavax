@@ -1,9 +1,9 @@
-import { api, setCsrf, formatBRL, escapeHtml, showFieldErrors, setStatus, orderUrl, IS_STATIC } from './lib/api.js';
-import { cart } from './lib/cart.js';
-import { emit } from './lib/track.js';
-import { legalVersions, preloadLegal } from './lib/legal.js';
-import { storedCreatorCode } from './lib/creator-ref.js';
-import { pushOnce, ecommerceItems } from './lib/gtm.js';
+import { api, setCsrf, formatBRL, escapeHtml, showFieldErrors, setStatus, orderUrl, IS_STATIC } from './lib/api.js?v=fc19d30e4b';
+import { cart } from './lib/cart.js?v=1dbfc91275';
+import { emit } from './lib/track.js?v=0bf4939abb';
+import { legalVersions, preloadLegal } from './lib/legal.js?v=1f474f26ca';
+import { storedCreatorCode } from './lib/creator-ref.js?v=6a9ca332b1';
+import { pushOnce, ecommerceItems } from './lib/gtm.js?v=1a79a04cbb';
 
 preloadLegal();
 

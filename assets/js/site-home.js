@@ -1,6 +1,6 @@
 // Página inicial do site estático: produtos em destaque e portfólio carregados da API (sempre atualizados).
-import { api, escapeHtml, assetUrl } from './lib/api.js';
-import { productCardHtml, reveal } from './lib/render.js';
+import { api, escapeHtml, assetUrl } from './lib/api.js?v=fc19d30e4b';
+import { productCardHtml, reveal } from './lib/render.js?v=8be96b72de';
 
 const host = (u) => {
   try {

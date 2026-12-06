@@ -1,7 +1,7 @@
-import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js';
-import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js';
-import { trackingAllowed, pushEvent } from './lib/gtm.js';
-import { cardSectionHtml, mountCard } from './lib/card.js';
+import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js?v=fc19d30e4b';
+import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js?v=2edfaee5dc';
+import { trackingAllowed, pushEvent } from './lib/gtm.js?v=1a79a04cbb';
+import { cardSectionHtml, mountCard } from './lib/card.js?v=90ec07dcf6';
 
 // Sessão do cliente (para o token CSRF das ações).
 const ready = api('/customers/me')

@@ -1,6 +1,6 @@
-import { api, setCsrf, showFieldErrors, setStatus, toast } from './lib/api.js';
-import { cart, updateBadge, enableServerSync } from './lib/cart.js';
-import { GTM_ID, readConsent, saveConsent, loadGtm, revokeGoogle, pushEvent } from './lib/gtm.js';
+import { api, setCsrf, showFieldErrors, setStatus, toast } from './lib/api.js?v=fc19d30e4b';
+import { cart, updateBadge, enableServerSync } from './lib/cart.js?v=1dbfc91275';
+import { GTM_ID, readConsent, saveConsent, loadGtm, revokeGoogle, pushEvent } from './lib/gtm.js?v=1a79a04cbb';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -75,8 +75,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 // ---------- Animações (revelação, cena 3D do hero, tilt, diagramas): ver lib/motion.js ----------
-import './lib/motion.js';
-import { captureCreatorRef } from './lib/creator-ref.js';
+import './lib/motion.js?v=fda37c7976';
+import { captureCreatorRef } from './lib/creator-ref.js?v=6a9ca332b1';
 
 // ---------- Vídeo do VATEC OS: toca (sem som) quando a seção está visível ----------
 const productVideo = document.getElementById('cavaxProductVideo');
@@ -242,7 +242,7 @@ function pageContext() {
 async function loadAnalytics({ flush = false } = {}) {
   loadGtm();
   if (!firstParty.enabled || !readConsent()?.analytics) return;
-  const tracker = await import('./lib/analytics.js');
+  const tracker = await import('./lib/analytics.js?v=765bc33c37');
   // flush: eventos desta página antes do carregamento só valem se o consentimento já existia.
   tracker.start({ heatmap: firstParty.heatmap, page: pageContext(), flush });
   window.__cavaxAnalyticsStarted = true;
@@ -251,7 +251,7 @@ async function loadAnalytics({ flush = false } = {}) {
 
 async function revokeAnalytics() {
   try {
-    const tracker = await import('./lib/analytics.js');
+    const tracker = await import('./lib/analytics.js?v=765bc33c37');
     tracker.revoke();
   } catch {
     /* ignore */

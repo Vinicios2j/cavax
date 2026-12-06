@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api } from './api.js?v=fc19d30e4b';
 
 // Versões dos documentos legais (módulo separado de api.js de propósito: páginas antigas em cache
 // continuam funcionando).

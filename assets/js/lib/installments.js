@@ -1,7 +1,7 @@
 // Simulador de parcelamento da página do produto.
 // A tabela vem da API da CAVAX: as condições que a CAVAX cadastrou no produto (sem juros até N parcelas e juros ao
 // mês acima disso), calculadas no servidor. É exatamente o que será cobrado no cartão — nada é inventado aqui.
-import { api } from './api.js';
+import { api } from './api.js?v=fc19d30e4b';
 
 function el(tag, attrs = {}, text) {
   const node = document.createElement(tag);

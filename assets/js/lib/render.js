@@ -1,5 +1,5 @@
 // Componentes do site montados no navegador (mesma marcação das páginas geradas no servidor).
-import { escapeHtml, formatBRL, assetUrl, productUrl, categoryUrl } from './api.js';
+import { escapeHtml, formatBRL, assetUrl, productUrl, categoryUrl } from './api.js?v=fc19d30e4b';
 
 export function priceHtml(p) {
   return `<div class="price">

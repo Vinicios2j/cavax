@@ -8,8 +8,8 @@
 //
 // Identificadores pseudônimos aleatórios ficam no localStorage deste navegador e são apagados ao
 // revogar o consentimento (o servidor também apaga os eventos deles: POST /analytics/forget).
-import { apiUrl } from './api.js';
-import { drain } from './track.js';
+import { apiUrl } from './api.js?v=fc19d30e4b';
+import { drain } from './track.js?v=0bf4939abb';
 
 const K = { vid: 'cavax_aid_v', sess: 'cavax_aid_s', ft: 'cavax_aid_ft' };
 const SESSION_MS = 30 * 60 * 1000;

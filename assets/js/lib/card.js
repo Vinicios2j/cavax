@@ -5,7 +5,7 @@
 // de uso único. Só o token (mais bandeira, parcelas e CPF do titular) é enviado à API da CAVAX.
 // Nada do cartão passa pela CAVAX nem é guardado, nem no navegador.
 // O valor de cada parcela vem da API da CAVAX (calculado no servidor), nunca do navegador.
-import { api, escapeHtml, formatBRL } from './api.js';
+import { api, escapeHtml, formatBRL } from './api.js?v=fc19d30e4b';
 
 const SDK_URL = 'https://sdk.mercadopago.com/js/v2';
 

@@ -1,6 +1,6 @@
 // Carrinho guardado no navegador: apenas IDs e quantidades.
 // Preços e totais SEMPRE vêm do servidor (/api/v1/cart/validate).
-import { emit } from './track.js';
+import { emit } from './track.js?v=0bf4939abb';
 
 const KEY = 'cavax_cart_v1';
 

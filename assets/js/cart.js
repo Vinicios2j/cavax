@@ -1,6 +1,6 @@
-import { api, formatBRL, escapeHtml, assetUrl, productUrl, toast } from './lib/api.js';
-import { cart } from './lib/cart.js';
-import { emit } from './lib/track.js';
+import { api, formatBRL, escapeHtml, assetUrl, productUrl, toast } from './lib/api.js?v=fc19d30e4b';
+import { cart } from './lib/cart.js?v=1dbfc91275';
+import { emit } from './lib/track.js?v=0bf4939abb';
 
 const linesEl = document.querySelector('[data-cart-lines]');
 const summaryEl = document.querySelector('[data-cart-summary]');

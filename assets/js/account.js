@@ -1,6 +1,6 @@
-import { api, setCsrf, formatBRL, escapeHtml, showFieldErrors, setStatus, toast, assetUrl, productUrl, orderUrl, apiUrl } from './lib/api.js';
-import { cart } from './lib/cart.js';
-import { legalVersions, preloadLegal } from './lib/legal.js';
+import { api, setCsrf, formatBRL, escapeHtml, showFieldErrors, setStatus, toast, assetUrl, productUrl, orderUrl, apiUrl } from './lib/api.js?v=fc19d30e4b';
+import { cart } from './lib/cart.js?v=1dbfc91275';
+import { legalVersions, preloadLegal } from './lib/legal.js?v=1f474f26ca';
 
 preloadLegal();
 

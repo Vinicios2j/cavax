@@ -1,5 +1,5 @@
 // Condições contratadas (cópia congelada no pedido) — mostradas na página do pedido.
-import { escapeHtml, apiUrl } from './api.js';
+import { escapeHtml, apiUrl } from './api.js?v=fc19d30e4b';
 
 const multiline = (v) => escapeHtml(v).replace(/\n/g, '<br>');
 

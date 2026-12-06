@@ -1,8 +1,8 @@
 // Página do produto no site estático: /loja/produto/?p=slug, carregada da API.
 // As condições comerciais vêm do painel (nada é inventado aqui): o que não foi informado aparece como "Sob consulta".
-import { api, escapeHtml, assetUrl, categoryUrl, formatBRL } from './lib/api.js';
-import { priceHtml, breadcrumbsHtml, setMeta, errorBox } from './lib/render.js';
-import { mountInstallments } from './lib/installments.js';
+import { api, escapeHtml, assetUrl, categoryUrl, formatBRL } from './lib/api.js?v=fc19d30e4b';
+import { priceHtml, breadcrumbsHtml, setMeta, errorBox } from './lib/render.js?v=8be96b72de';
+import { mountInstallments } from './lib/installments.js?v=2938c6da6d';
 
 const root = document.querySelector('[data-product-root]');
 const slug = (new URLSearchParams(location.search).get('p') || '').trim().toLowerCase();
@@ -198,7 +198,7 @@ async function load() {
     const { data } = await api(`/products/${slug}`);
     render(data);
     // Galeria e "adicionar ao carrinho" (mesmo script das páginas do servidor).
-    await import('./product.js');
+    await import('./product.js?v=3b6552c861');
   } catch (error) {
     root.innerHTML = errorBox(error.status === 404 ? 'Produto não encontrado.' : error.message);
     document.title = 'Produto não encontrado | CAVAX';
