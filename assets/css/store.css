@@ -661,3 +661,19 @@ button.text-link:disabled{color:#666;cursor:not-allowed;text-decoration:none}
 .oc-group .st-nao_incluido{color:var(--danger)}.oc-group .st-incluido{color:var(--success)}.oc-group .st-consulta{color:var(--muted);font-style:italic}
 .oc-group ol{padding-left:18px;font-size:.86rem;color:var(--text)}
 .oc-hash{padding:0 16px 14px;color:var(--muted);font-size:.78rem}
+
+/* ===================== Pedido: acompanhamento do projeto ===================== */
+.order-project{margin:36px 0;padding:24px;border:1px solid var(--line2);border-radius:16px;background:var(--card)}
+.order-project h2{font:600 1.35rem var(--display);margin-bottom:6px}
+.order-project h3{font:600 1rem var(--display);margin:18px 0 8px}
+.op-current{color:var(--text)}
+.op-current strong{color:var(--gold2)}
+.op-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:14px 0 0}
+.op-steps li{padding:6px 12px;border:1px solid var(--line2);border-radius:999px;font-size:.8rem;color:var(--muted)}
+.op-steps li.done{border-color:rgba(127,216,164,.4);color:var(--success)}
+.op-steps li.current{border-color:var(--gold);color:var(--gold2);font-weight:600}
+.op-updates{list-style:none;padding:0;display:grid;gap:10px}
+.op-updates li{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.op-updates time{display:block;color:var(--muted);font-size:.78rem;margin-bottom:4px}
+.op-updates p{color:var(--text);font-size:.92rem;margin-top:4px}
+.op-file{color:var(--gold2);font-weight:600}

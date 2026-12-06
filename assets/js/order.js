@@ -1,5 +1,5 @@
 import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js';
-import { contractSectionHtml } from './lib/order-contract.js';
+import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js';
 
 // Sessão do cliente (para o token CSRF das ações).
 const ready = api('/customers/me')
@@ -61,6 +61,7 @@ async function renderStaticOrder(root) {
       <p><span class="status-pill status-${escapeHtml(order.status)}">${escapeHtml(order.statusLabel)}</span> <span class="status-pill">${escapeHtml(order.paymentLabel)}</span></p>
       ${paymentId && pending ? '<p class="notice">Estamos aguardando a confirmação do Mercado Pago. Esta página atualiza sozinha.</p>' : ''}
       <p class="muted-line">Forma de pagamento escolhida: <strong>${escapeHtml(order.paymentChoiceLabel)}</strong></p>
+      ${order.installments ? `<p class="muted-line">Parcelamento escolhido no Mercado Pago: <strong>${Number(order.installments.count)}x</strong>${order.installments.totalPaidCents ? ` · total pago ${formatBRL(order.installments.totalPaidCents)}` : ''}</p>` : ''}
       ${pending && pix ? pixBlock(pix) : ''}
       ${pending && paymentsEnabled && !pix ? `<form data-pay-form data-code="${escapeHtml(order.code)}" data-token="${escapeHtml(token)}">
           <button class="btn btn-primary" type="submit">${order.paymentChoice === 'pix' ? 'Gerar PIX para pagamento' : 'Pagar agora com Mercado Pago'} <span aria-hidden="true">↗</span></button>
@@ -82,6 +83,7 @@ async function renderStaticOrder(root) {
         <tr><th scope="row" colspan="3">Total</th><td><strong>${formatBRL(order.totalCents)}</strong></td></tr>
       </tfoot>
     </table>
+    ${projectSectionHtml(order, token)}
     ${contractSectionHtml(order)}
     <p><a class="btn btn-outline" href="/loja/">Voltar à loja</a> <a class="text-link" href="/conta/">Minha conta</a></p>`;
 }
