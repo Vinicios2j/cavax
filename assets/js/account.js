@@ -33,6 +33,7 @@ function openTab(name, { focus = false } = {}) {
   }
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   if (name === 'pedidos') loadOrders();
+  if (name === 'assinaturas') import('./lib/hosting.js?v=6e185f45b7').then((m) => m.mountSubscriptions(document.querySelector('[data-subscriptions]'))).catch(() => null);
   if (name === 'seguranca') loadPasswordChannels();
   window.scrollTo({ top: Math.min(window.scrollY, document.querySelector('[data-logged]').offsetTop - 90), behavior: 'smooth' });
   if (name === 'atendimento') loadTickets();

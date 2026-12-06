@@ -50,7 +50,7 @@ export function cardSectionHtml(order) {
 }
 
 /** Monta os campos seguros e liga o pagamento. onPaid() é chamado quando o pagamento é aprovado ou fica em análise. */
-export async function mountCard(root, { code, token, onDone }) {
+export async function mountCard(root, { code, token, onDone, optionsPath, payPath, submitLabel }) {
   const form = root.querySelector('[data-card-form]');
   if (!form) return;
   const status = form.querySelector('.form-status');
@@ -66,7 +66,7 @@ export async function mountCard(root, { code, token, onDone }) {
 
   let opts;
   try {
-    ({ data: opts } = await api(`/orders/${encodeURIComponent(code)}/card-options${qs}`));
+    ({ data: opts } = await api(optionsPath || `/orders/${encodeURIComponent(code)}/card-options${qs}`));
     await loadSdk();
   } catch (error) {
     setStatus(error.message || 'Pagamento com cartão indisponível agora. Use o PIX.', 'error');
@@ -80,6 +80,8 @@ export async function mountCard(root, { code, token, onDone }) {
   };
   select.addEventListener('change', showTotal);
   showTotal();
+  if (submitLabel) button.textContent = submitLabel;
+  if (opts.recurring) totalEl.textContent = `Cobrança automática de ${formatBRL(opts.amountCents)} por mês, até você cancelar.`;
 
   const mp = new window.MercadoPago(opts.publicKey, { locale: 'pt-BR', advancedFraudPrevention: false, trackingDisabled: true });
   const style = { color: '#f4efe4', placeholderColor: '#8e897d', fontSize: '16px' };
@@ -138,9 +140,9 @@ export async function mountCard(root, { code, token, onDone }) {
     try {
       // O token é criado pelo Mercado Pago a partir dos campos seguros; os dados do cartão não passam por aqui.
       const cardToken = await mp.fields.createCardToken({ cardholderName: holder, identificationType: 'CPF', identificationNumber: cpf });
-      const { data } = await api(`/orders/${encodeURIComponent(code)}/card`, {
+      const { data } = await api(payPath || `/orders/${encodeURIComponent(code)}/card`, {
         method: 'POST',
-        body: { t: token || undefined, token: cardToken.id, paymentMethodId: method.id, issuerId: issuerId ? String(issuerId) : null, installments: Number(select.value), document: cpf }
+        body: { t: payPath ? undefined : token || undefined, token: cardToken.id, paymentMethodId: method.id, issuerId: issuerId ? String(issuerId) : null, installments: Number(select.value), document: cpf }
       });
       if (data.status === 'aprovado' || data.status === 'em_analise' || data.status === 'pendente') {
         setStatus(data.message, data.status === 'aprovado' ? 'success' : '');

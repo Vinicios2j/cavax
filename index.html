@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/assets/css/main.css?v=26ebd358da">
-  <link rel="stylesheet" href="/assets/css/store.css?v=cbf19fc63b">
+  <link rel="stylesheet" href="/assets/css/store.css?v=a548801f57">
   <link rel="stylesheet" href="/assets/css/services.css?v=d79c30ee4d">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://cavax.com.br/#organizacao","name":"CAVAX","url":"https://cavax.com.br","logo":"https://cavax.com.br/assets/images/cavax-icone-512.png","email":"jose.vinicius.batista292@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer service","availableLanguage":"Portuguese","telephone":"+5521999287921"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CAVAX","url":"https://cavax.com.br","inLanguage":"pt-BR","publisher":{"@id":"https://cavax.com.br/#organizacao"}}</script>
@@ -61,6 +61,7 @@
       <a href="/#solucoes">Soluções</a>
       <a href="/#produtos">Produtos</a>
       <a href="/loja/">Loja</a>
+      <a href="/hospedagem/">Hospedagem</a>
       <a href="/#portfolio" data-portfolio-link hidden>Portfólio</a>
       <a href="/#metodo">Nosso método</a>
       <a class="nav-cta" href="/#contato">Fale com a CAVAX <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
@@ -209,7 +210,7 @@
               <ul class="sol-tags"><li>Atualizações</li><li>Correção de falhas</li><li>Melhorias contínuas</li><li>Acompanhamento</li></ul>
             </li>
             <li class="sol-item" data-shape="hub" data-core="Infra">
-              <h3><a href="#contato" data-servico="Hospedagem e infraestrutura">Hospedagem e infraestrutura <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></h3>
+              <h3><a href="/hospedagem/">Hospedagem e infraestrutura <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></h3>
               <p>Publicação, configuração de domínio, ambientes, deploy, SSL e organização de infraestrutura.</p>
               <ul class="sol-tags"><li>Domínio</li><li>Ambientes</li><li>Deploy</li><li>SSL</li></ul>
             </li>
@@ -270,6 +271,39 @@
       </div>
     </section>
 
+    <section class="service-section host-home section" id="hospedagem" aria-labelledby="hospedagemTitle">
+      <div class="wrap">
+        <h2 id="hospedagemTitle">Hospedagem com <em>suporte da CAVAX</em></h2>
+        <p class="service-intro">SSL, backup, monitoramento e suporte de quem fez o seu projeto. Mensal ou anual com economia, por Pix ou cartão.</p>
+        <div class="host-plans">
+          <article class="host-plan" data-plan="start">
+            
+            <div class="host-plan-head"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg><h3>Start</h3></div>
+            <p class="host-price"><strong>R$ 29,90</strong><span>/mês</span></p>
+            <p class="host-price-note">ou R$ 299,00/ano (economize R$ 59,80)</p>
+            <ul class="host-features"><li>1 site</li><li>5 GB de armazenamento</li><li>Backup semanal</li><li>Certificado SSL</li><li>Configuração de domínio</li><li>Proteção básica</li><li>Monitoramento de disponibilidade</li><li>Suporte padrão</li></ul>
+            <a class="btn btn-outline" href="/hospedagem/?plano=start">Ver detalhes</a>
+          </article>
+          <article class="host-plan" data-plan="prime">
+            
+            <div class="host-plan-head"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><h3>Prime</h3></div>
+            <p class="host-price"><strong>R$ 59,90</strong><span>/mês</span></p>
+            <p class="host-price-note">ou R$ 599,00/ano (economize R$ 119,80)</p>
+            <ul class="host-features"><li>3 sites</li><li>15 GB de armazenamento</li><li>Backup diário</li><li>2 bancos de dados</li><li>Certificado SSL</li><li>Configuração de domínio</li><li>Proteção básica</li><li>Monitoramento de disponibilidade</li><li>Suporte prioritário</li><li>Sistemas compatíveis</li></ul>
+            <a class="btn btn-outline" href="/hospedagem/?plano=prime">Ver detalhes</a>
+          </article>
+          <article class="host-plan is-highlight" data-plan="coffee">
+            <span class="host-badge">Mais completo</span>
+            <div class="host-plan-head"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c-.6 1 .6 2 0 3M12 3c-.6 1 .6 2 0 3"/></svg><h3>Coffee</h3></div>
+            <p class="host-price"><strong>R$ 119,90</strong><span>/mês</span></p>
+            <p class="host-price-note">ou R$ 1.199,00/ano (economize R$ 239,80)</p>
+            <ul class="host-features"><li>5 sites</li><li>30 GB de armazenamento</li><li>Backup diário</li><li>5 bancos de dados</li><li>Certificado SSL</li><li>Configuração de domínio</li><li>Proteção básica</li><li>Monitoramento de disponibilidade</li><li>Suporte premium</li><li>Sistemas compatíveis</li><li>Relatório mensal de disponibilidade</li></ul>
+            <a class="btn btn-primary" href="/hospedagem/?plano=coffee">Ver detalhes</a>
+          </article>
+          </div>
+        <p><a class="btn btn-outline" href="/hospedagem/">Comparar planos e condições <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></p>
+      </div>
+    </section>
     <section class="portfolio-section section" id="portfolio" aria-labelledby="portfolioTitle" data-dynamic="portfolio" hidden>
       <div class="wrap">
         <div class="section-intro">

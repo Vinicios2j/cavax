@@ -1,7 +1,7 @@
 import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js?v=fc19d30e4b';
 import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js?v=2edfaee5dc';
 import { trackingAllowed, pushEvent } from './lib/gtm.js?v=513732f62c';
-import { cardSectionHtml, mountCard } from './lib/card.js?v=90ec07dcf6';
+import { cardSectionHtml, mountCard } from './lib/card.js?v=a552fb64e0';
 
 // Sessão do cliente (para o token CSRF das ações).
 const ready = api('/customers/me')
@@ -89,10 +89,13 @@ async function renderStaticOrder(root) {
         <tr><th scope="row" colspan="3">Total</th><td><strong>${formatBRL(order.totalCents)}</strong></td></tr>
       </tfoot>
     </table>
+    <div data-host-offer hidden></div>
     ${projectSectionHtml(order, token)}
     ${contractSectionHtml(order)}
     <p><a class="btn btn-outline" href="/loja/">Voltar à loja</a> <a class="text-link" href="/conta/">Minha conta</a></p>`;
   reportPurchase(order, token);
+  // Oferta de hospedagem (opcional, pagamento separado). Nunca atrapalha a página do pedido.
+  import('./lib/hosting.js?v=6e185f45b7').then((m) => m.mountOrderOffer(root.querySelector('[data-host-offer]'), order)).catch(() => null);
   const cardRoot = root.querySelector('[data-card-pay]');
   if (cardRoot) {
     await ready;

@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/assets/css/main.css?v=26ebd358da">
-  <link rel="stylesheet" href="/assets/css/store.css?v=cbf19fc63b">
+  <link rel="stylesheet" href="/assets/css/store.css?v=a548801f57">
   
 </head>
 <body class="page-account">
@@ -59,6 +59,7 @@
       <a href="/#solucoes">Soluções</a>
       <a href="/#produtos">Produtos</a>
       <a href="/loja/">Loja</a>
+      <a href="/hospedagem/">Hospedagem</a>
       <a href="/#portfolio" data-portfolio-link hidden>Portfólio</a>
       <a href="/#metodo">Nosso método</a>
       <a class="nav-cta" href="/#contato">Fale com a CAVAX <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
@@ -169,6 +170,7 @@
             <div class="cdash-nav" role="tablist" aria-label="Seções da conta" aria-orientation="vertical">
               <button role="tab" id="tab-inicio" aria-controls="panel-inicio" aria-selected="true" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Visão geral</span></button>
               <button role="tab" id="tab-pedidos" aria-controls="panel-pedidos" aria-selected="false" tabindex="-1" data-tab="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8zM9 7V5.5a3 3 0 0 1 6 0V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Meus pedidos</span><span class="tab-badge" data-orders-badge hidden></span></button>
+              <button role="tab" id="tab-assinaturas" aria-controls="panel-assinaturas" aria-selected="false" tabindex="-1" data-tab="assinaturas"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="16" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Minhas assinaturas</span></button>
               <button role="tab" id="tab-atendimento" aria-controls="panel-atendimento" aria-selected="false" tabindex="-1" data-tab="atendimento"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Atendimento</span><span class="tab-badge" data-support-badge hidden></span></button>
               <button role="tab" id="tab-dados" aria-controls="panel-dados" aria-selected="false" tabindex="-1" data-tab="dados"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Meus dados</span></button>
               <button role="tab" id="tab-seguranca" aria-controls="panel-seguranca" aria-selected="false" tabindex="-1" data-tab="seguranca"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Segurança</span></button>
@@ -209,6 +211,11 @@
               <button type="button" class="chip" data-filter="cancelado">Cancelados</button>
             </div>
             <div data-orders><p class="loading">Carregando…</p></div>
+          </div>
+
+          <div role="tabpanel" id="panel-assinaturas" aria-labelledby="tab-assinaturas" data-panel="assinaturas" hidden>
+            <div class="cdash-title"><h2>Minhas assinaturas</h2><p>Hospedagem: plano, vigência, vencimento, faturas, renovação e cancelamento.</p></div>
+            <div data-subscriptions><p class="loading">Carregando…</p></div>
           </div>
 
           <div role="tabpanel" id="panel-atendimento" aria-labelledby="tab-atendimento" data-panel="atendimento" hidden>
@@ -415,7 +422,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="/assets/js/main.js?v=797440638f"></script>
-  <script type="module" src="/assets/js/account.js?v=57dafb3066"></script>
+  <script type="module" src="/assets/js/account.js?v=84d208ea22"></script>
 <!--/email_off-->
 </body>
 </html>
