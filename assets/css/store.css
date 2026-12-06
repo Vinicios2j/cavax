@@ -627,3 +627,37 @@ button.text-link:disabled{color:#666;cursor:not-allowed;text-decoration:none}
   .c-list .c-value{grid-column:2;text-align:left}
   .c-cta{padding:22px!important}
 }
+
+/* ===================== Checkout: resumo da contratação ===================== */
+.contract-summary{margin:24px 0;padding:20px;border:1px solid var(--gold-deep);border-radius:14px;background:linear-gradient(180deg,rgba(201,165,76,.07),rgba(201,165,76,.01))}
+.contract-summary h3{font:600 1.15rem var(--display);margin-bottom:6px}
+.cs-intro{color:var(--soft);font-size:.88rem;margin-bottom:14px}
+.cs-item{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px}
+.cs-item header{display:flex;justify-content:space-between;gap:12px;color:var(--white);margin-bottom:8px}
+.cs-pay{font-size:.86rem;color:var(--text);margin-bottom:10px}
+.cs-pay span{color:var(--muted)}
+.cs-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;font-size:.86rem;margin-bottom:10px}
+.cs-facts dt{color:var(--muted)}
+.cs-facts dd{margin:0;color:var(--white);font-weight:600}
+.cs-facts .st-nao_incluido{color:var(--danger)}.cs-facts .st-incluido{color:var(--success)}.cs-facts .st-consulta{color:var(--muted);font-style:italic;font-weight:400}
+.cs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.cs-list h4{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.cs-list.yes h4{color:var(--success)}.cs-list.no h4{color:var(--danger)}.cs-list.opt h4{color:var(--gold2)}
+.cs-list ul{padding-left:18px;font-size:.86rem;color:var(--text)}
+.cs-more{margin-top:8px;font-size:.84rem}
+.cs-more a{color:var(--gold2)}
+.contract-summary .field-check{margin-top:14px}
+@media(max-width:560px){.cs-facts{grid-template-columns:1fr}.cs-facts dd{margin-bottom:6px}}
+
+/* ===================== Pedido: condições contratadas ===================== */
+.order-contract{margin:36px 0;padding-top:28px;border-top:1px solid var(--line)}
+.order-contract h2{font:600 1.35rem var(--display);margin-bottom:6px}
+.oc-item{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.oc-item>summary{cursor:pointer;padding:14px 16px;font-weight:600;color:var(--white)}
+.oc-group{padding:0 16px 14px}
+.oc-group h3{font-size:.9rem;color:var(--gold);margin:10px 0 6px}
+.oc-group dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;font-size:.86rem}
+.oc-group dd{margin:0;color:var(--white)}
+.oc-group .st-nao_incluido{color:var(--danger)}.oc-group .st-incluido{color:var(--success)}.oc-group .st-consulta{color:var(--muted);font-style:italic}
+.oc-group ol{padding-left:18px;font-size:.86rem;color:var(--text)}
+.oc-hash{padding:0 16px 14px;color:var(--muted);font-size:.78rem}

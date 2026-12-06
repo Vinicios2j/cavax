@@ -1,4 +1,5 @@
 import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js';
+import { contractSectionHtml } from './lib/order-contract.js';
 
 // Sessão do cliente (para o token CSRF das ações).
 const ready = api('/customers/me')
@@ -81,6 +82,7 @@ async function renderStaticOrder(root) {
         <tr><th scope="row" colspan="3">Total</th><td><strong>${formatBRL(order.totalCents)}</strong></td></tr>
       </tfoot>
     </table>
+    ${contractSectionHtml(order)}
     <p><a class="btn btn-outline" href="/loja/">Voltar à loja</a> <a class="text-link" href="/conta/">Minha conta</a></p>`;
 }
 

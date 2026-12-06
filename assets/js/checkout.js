@@ -28,11 +28,59 @@ function renderTotals() {
   const shipping = lastCart.shipping.mode === 'a_combinar' ? 0 : lastCart.shipping.cents;
   const total = lastCart.subtotalCents - discount + shipping;
   summaryEl.innerHTML = `<dt>Subtotal</dt><dd>${formatBRL(lastCart.subtotalCents)}</dd>
-    ${discount ? `<dt>${useCoupon ? `Cupom ${escapeHtml(coupon.code)} (${coupon.percent}%)` : `Desconto PIX (${lastCart.pix.percent}%)`}</dt><dd class="discount">− ${formatBRL(discount)}</dd>` : ''}
+    ${discount ? `<dt>${useCoupon ? `Cupom ${escapeHtml(coupon.code)} (${coupon.percent}%)` : lastCart.pix.perProduct ? 'Desconto PIX' : `Desconto PIX (${lastCart.pix.percent}%)`}</dt><dd class="discount">− ${formatBRL(discount)}</dd>` : ''}
     <dt>Frete</dt><dd>${lastCart.shipping.mode === 'a_combinar' ? 'A combinar' : formatBRL(lastCart.shipping.cents)}</dd>
     <dt class="total">Total</dt><dd class="total">${formatBRL(total)}</dd>
     ${coupon && pix && !useCoupon ? `<dt class="pix-hint">Cupom</dt><dd class="pix-hint">não aplicado: o desconto do PIX é maior</dd>` : ''}
     ${!pix && !useCoupon && lastCart.pix.discountCents ? `<dt class="pix-hint">No PIX</dt><dd class="pix-hint">${formatBRL(lastCart.pix.totalCents)}</dd>` : ''}`;
+}
+
+// ---------- Resumo da contratação (serviços e produtos com condições comerciais) ----------
+// Mostra o que está e o que não está incluído, prazos, hospedagem, domínio, suporte e propriedade, com os
+// mesmos rótulos da página do produto. O aceite vem desmarcado e é exigido pelo servidor.
+const contractBox = document.createElement('section');
+contractBox.className = 'contract-summary';
+contractBox.hidden = true;
+contractBox.setAttribute('aria-labelledby', 'contractTitle');
+form.querySelector('#acceptTerms')?.closest('.field-check')?.before(contractBox);
+
+function contractHtml(lines) {
+  const pix = form.querySelector('input[name="paymentMethod"]:checked')?.value === 'pix';
+  const list = (title, items, cls) => (items.length ? `<div class="cs-list ${cls}"><h4>${title}</h4><ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul></div>` : '');
+  return `<h3 id="contractTitle">Resumo da contratação</h3>
+    <p class="cs-intro">Confira antes de pagar. Estas condições ficam registradas no seu pedido e não mudam se o produto for alterado depois.</p>
+    ${lines
+      .map((l) => {
+        const c = l.contract;
+        const pay = c.payment || {};
+        const payText = pix ? 'PIX à vista' : pay.installmentsEnabled ? `Cartão pelo Mercado Pago, em até ${Number(pay.maxInstallments)}x (parcelas e juros confirmados no checkout do Mercado Pago)` : pay.installmentsEnabled === false ? 'Cartão pelo Mercado Pago, sem parcelamento' : 'Cartão pelo Mercado Pago (parcelas e juros confirmados no checkout)';
+        return `<article class="cs-item">
+          <header><strong>${l.quantity}× ${escapeHtml(l.name)}</strong><span>${formatBRL(l.totalCents)}</span></header>
+          <p class="cs-pay"><span>Forma de pagamento:</span> ${escapeHtml(payText)}</p>
+          ${c.facts.length ? `<dl class="cs-facts">${c.facts.map((f) => `<dt>${escapeHtml(f.label)}</dt><dd class="st-${escapeHtml(f.state)}">${escapeHtml(f.value)}</dd>`).join('')}</dl>` : ''}
+          <div class="cs-cols">${list('Incluído', c.included, 'yes')}${list('Não incluído', c.notIncluded, 'no')}${list('Opcional (cobrado à parte)', c.optional, 'opt')}</div>
+          ${l.slug ? `<p class="cs-more"><a href="/loja/produto/?p=${encodeURIComponent(l.slug)}" target="_blank" rel="noopener">Ver todas as condições do produto<span class="sr-only"> (abre em nova aba)</span></a></p>` : ''}
+        </article>`;
+      })
+      .join('')}
+    <div class="field field-check">
+      <input type="checkbox" id="acceptContract" name="acceptContract">
+      <label for="acceptContract">Li o resumo da contratação acima e concordo com as condições deste(s) produto(s).</label>
+      <p class="field-error" data-error-for="acceptContract"></p>
+    </div>`;
+}
+
+function renderContract() {
+  const lines = (lastCart?.lines || []).filter((l) => l.contract);
+  if (!lines.length) {
+    contractBox.hidden = true;
+    contractBox.replaceChildren();
+    return;
+  }
+  const wasChecked = form.querySelector('#acceptContract')?.checked || false;
+  contractBox.innerHTML = contractHtml(lines);
+  contractBox.hidden = false;
+  form.querySelector('#acceptContract').checked = wasChecked;
 }
 
 // Campo de cupom (inserido aqui para servir às páginas do servidor e do site estático).
@@ -136,6 +184,7 @@ async function loadSummary() {
     itemsEl.innerHTML = data.lines.map((l) => `<div><span>${l.quantity}× ${escapeHtml(l.name)}</span><span>${formatBRL(l.totalCents)}</span></div>`).join('');
     lastCart = data;
     renderTotals();
+    renderContract();
     emit('checkout_start', { items: Math.min(50, data.lines.length) });
     const saved = sessionStorage.getItem(COUPON_KEY);
     if (saved && !coupon) {
@@ -181,6 +230,7 @@ form.querySelectorAll('input[name="paymentMethod"]').forEach((r) =>
   r.addEventListener('change', () => {
     updateCpfHint();
     renderTotals();
+    renderContract();
   })
 );
 updateCpfHint();
@@ -225,6 +275,7 @@ form.addEventListener('submit', async (event) => {
     // Se a pessoa digitou e não clicou em Aplicar, o servidor confere do mesmo jeito.
     creatorCode: creator ? creator.code : creatorInput.value.trim().toUpperCase() || null,
     acceptTerms: form.acceptTerms.checked,
+    acceptContract: form.querySelector('#acceptContract')?.checked === true,
     legalVersions: legalVersions(['terms_of_purchase', 'returns', 'privacy'])
   };
   submit.disabled = true;
