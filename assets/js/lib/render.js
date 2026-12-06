@@ -5,7 +5,7 @@ export function priceHtml(p) {
   return `<div class="price">
     ${p.onSale ? `<s class="price-old"><span class="sr-only">De </span>${formatBRL(p.originalPriceCents)}</s>` : ''}
     <strong class="price-now">${p.onSale ? '<span class="sr-only">Por </span>' : ''}${formatBRL(p.priceCents)}</strong>
-    ${p.pixPriceCents ? `<span class="price-pix">${formatBRL(p.pixPriceCents)} no PIX <small>(-${escapeHtml(p.pixDiscountPercent)}%)</small></span>` : ''}
+    ${p.pixPriceCents ? `<span class="price-pix">${formatBRL(p.pixPriceCents)} no PIX <small>(-${escapeHtml(Math.round(((p.priceCents - p.pixPriceCents) / p.priceCents) * 100))}%)</small></span>` : ''}
   </div>`;
 }
 
