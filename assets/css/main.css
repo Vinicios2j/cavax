@@ -618,3 +618,57 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .footer-company .footer-contact-link{display:inline-flex;align-items:center;gap:6px}
 @media (min-width:900px){.footer-company-data .wide{grid-column:span 2}}
 @media (max-width:720px){.footer-company{grid-template-columns:1fr;gap:16px}.footer-company-name{font-size:1.25rem}}
+/* =========================================================
+   Transparência na contratação — contrato digital e "Antes de contratar"
+   Conteúdo: scripts/seo/trust.py (fonte única).
+   ========================================================= */
+.hero-trust,.contact-trust{display:flex;align-items:flex-start;gap:10px;color:var(--soft);font-size:.95rem;line-height:1.5}
+.hero-trust{margin-top:22px}
+.hero-trust .i,.contact-trust .i{color:var(--gold);font-size:1.15rem;margin-top:1px}
+.hero-trust a{color:var(--white);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;transition:text-decoration-color .2s,color .2s}
+.hero-trust a:hover{color:var(--gold2);text-decoration-color:var(--gold)}
+.contact-content .contact-trust{margin:24px 0 0;max-width:420px;font-size:.92rem;color:var(--muted)}
+.contact-trust strong{color:var(--white);font-weight:600}
+.trust-section{border-top:1px solid var(--line)}
+.trust-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:clamp(32px,4vw,48px)}
+.trust-section .section-intro+.trust-layout{margin-top:0}
+.trust-cards{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
+.trust-card{padding:24px 22px 26px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.trust-n{font:500 .78rem/1 var(--mono);color:var(--gold);letter-spacing:.08em}
+.trust-card h3{font:600 1.12rem/1.3 var(--display);color:var(--white);letter-spacing:-.01em;margin:14px 0 8px}
+.trust-card p{color:var(--muted);font-size:.95rem;line-height:1.65}
+.contract-card{position:relative;padding:clamp(24px,3vw,36px);border:1px solid var(--line2);border-radius:var(--radius-lg);background:linear-gradient(180deg,rgba(201,165,76,.06),rgba(201,165,76,0) 60%),var(--card);scroll-margin-top:calc(var(--nav-h) + 24px)}
+.contract-card::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:1px;background:var(--metal);opacity:.8}
+.contract-head{display:flex;align-items:center;gap:14px}
+.contract-icon{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;color:var(--gold);font-size:1.35rem;background:var(--raise)}
+.contract-head h3{font:600 clamp(1.3rem,2vw,1.6rem)/1.2 var(--display);letter-spacing:-.02em;color:var(--white)}
+.contract-head h3 em{color:var(--gold2);font-style:normal}
+.contract-text{margin-top:18px;color:var(--text);line-height:1.7}
+.contract-store{margin-top:12px;color:var(--muted);font-size:.93rem;line-height:1.65}
+.contract-details{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.contract-details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;padding:12px 2px;font-weight:600;color:var(--white);font-size:.98rem}
+.contract-details summary::-webkit-details-marker{display:none}
+.contract-details summary::after{content:"";flex:none;width:10px;height:10px;background:linear-gradient(var(--gold),var(--gold)) center/10px 1.5px no-repeat,linear-gradient(var(--gold),var(--gold)) center/1.5px 10px no-repeat;transition:transform .25s var(--ease-out)}
+.contract-details[open] summary::after{transform:rotate(45deg)}
+.contract-details summary:hover{color:var(--gold2)}
+.contract-details summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.contract-items{list-style:none;display:grid;gap:8px;padding:2px 0 4px}
+.contract-items li{position:relative;padding-left:22px;color:var(--soft);font-size:.94rem;line-height:1.55}
+.contract-items li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}
+.contract-footnote{margin:14px 0 16px;color:var(--muted);font-size:.88rem;line-height:1.6}
+.contract-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:22px}
+.trust-note{margin-top:24px;color:var(--muted);font-size:.92rem;line-height:1.7;max-width:80ch}
+.trust-note a,.contract-card a.text-link-inline,.contract-compact a.text-link-inline,.contact-trust a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.contract-compact{display:flex;gap:16px;align-items:flex-start;margin-top:32px;padding:22px 24px;border:1px solid var(--line2);border-radius:var(--radius-lg);background:var(--card)}
+.contract-compact>div{min-width:0;flex:1}
+.contract-compact-title{font-weight:600;color:var(--white);font-size:1.05rem}
+.contract-compact p:not(.contract-compact-title):not(.contract-footnote){margin-top:6px;color:var(--soft);font-size:.95rem;line-height:1.65}
+.contract-compact .text-link{margin-top:12px}
+.contract-strip{padding:0 0 clamp(48px,6vw,80px)}
+.contract-strip .contract-compact{margin-top:0}
+@media (max-width:960px){.trust-layout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .trust-cards{grid-template-columns:1fr}
+  .contract-compact{flex-direction:column;padding:20px 18px}
+  .contract-actions .btn{width:100%;justify-content:center}
+}

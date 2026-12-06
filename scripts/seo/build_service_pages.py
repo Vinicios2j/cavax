@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from pages import PAGES, RELATED_LABELS  # noqa: E402
+import trust  # noqa: E402  (aviso de contrato digital e "Antes de contratar": fonte única)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://cavax.com.br'
@@ -42,6 +43,7 @@ HEAD_COMMON = between(HOME, '  <link rel="icon"', '<script type="application/ld+
 HEADER = between(HOME, '<a class="skip-link"', '</header>')
 FOOTER = between(HOME, '<footer class="footer">', '<script type="module"', include_end=False).rstrip()
 SCRIPTS = '<script type="module" src="' + re.search(r'<script type="module" src="(/assets/js/main\.js[^"]*)"', HOME).group(1) + '"></script>'
+GTM_META = re.search(r'(<meta name="cavax-gtm"[^>]*>)', HOME).group(1)  # mesmo contêiner do GTM da home
 CSP = re.search(r'(<meta http-equiv="Content-Security-Policy"[^>]*>)', HOME).group(1)
 SERVICES_CSS_TAG = f'<link rel="stylesheet" href="{CSS_SERVICES}?v={{v}}">'
 
@@ -101,12 +103,7 @@ def css_version():
     return hashlib.sha1(data).hexdigest()[:10]
 
 
-def para(text):
-    """Texto com **negrito** e [link](url) controlados por nós; o resto é escapado."""
-    out = e(text).replace('&lt;em&gt;', '<em>').replace('&lt;/em&gt;', '</em>')
-    out = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', out)
-    out = re.sub(r'\[(.+?)\]\((/[^)\s]*)\)', r'<a class="text-link-inline" href="\2">\1</a>', out)
-    return out
+para = trust.para  # mesma formatação controlada (**negrito**, <em>, [link](/interno))
 
 
 def jsonld(data):
@@ -175,6 +172,7 @@ def render(page):
             <a class="btn btn-primary" href="{e(quote_url)}">{e(page.get('cta_label', 'Solicitar orçamento'))} {ARROW}</a>
             <a class="text-link" href="{e(wa_link(page['whatsapp_text']))}" target="_blank" rel="noopener">Conversar no WhatsApp {ARROW}<span class="sr-only"> (abre em nova aba)</span></a>
           </div>
+          {trust.badge_html('#contrato')}
         </div>
         {hero_diagram(page['slug'])}
       </div>
@@ -218,6 +216,9 @@ def render(page):
       </div>
     </section>''')
 
+    # ---------- Antes de contratar (contrato digital — global) ----------
+    parts.append(trust.before_hiring_html('service', quote_url, alt=len(page['sections']) % 2 == 1))
+
     # ---------- CTA + relacionados ----------
     related = ''.join(f'<a href="/{slug}/"><strong>{e(RELATED_LABELS[slug][0])}</strong><span>{e(RELATED_LABELS[slug][1])}</span>{ARROW}</a>' for slug in page['related'])
     parts.append(f'''    <section class="service-cta" aria-labelledby="ctaTitle">
@@ -246,6 +247,7 @@ def render(page):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <meta name="cavax-api" content="https://api.cavax.com.br">
+  {GTM_META}
   {CSP}
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>{e(page['title'])}</title>
@@ -268,6 +270,7 @@ def render(page):
   {lds}
 </head>
 <body class="page-service">
+<!--email_off-->
 
   {HEADER}
   <main id="conteudo" tabindex="-1">
@@ -276,6 +279,7 @@ def render(page):
 
   {FOOTER}
   {SCRIPTS}
+<!--/email_off-->
 </body>
 </html>
 '''

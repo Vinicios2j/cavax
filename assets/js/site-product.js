@@ -115,7 +115,7 @@ function ctaHtml(p) {
       <p class="c-pay">${paymentSummary(p)}</p>
       <ul class="c-trust" role="list">
         <li>${icon('incluido')}Pagamento processado pelo Mercado Pago (a CAVAX não guarda dados de cartão)</li>
-        <li>${icon('incluido')}Resumo das condições antes de pagar</li>
+        <li>${icon('incluido')}Contrato digital: resumo das condições para leitura e aceite antes de pagar</li>
         <li>${icon('incluido')}Acompanhamento do pedido na sua conta</li>
       </ul>
       <p class="c-docs">Antes de contratar, leia os <a href="/termos-de-compra/">Termos de compra</a>, a política de <a href="/trocas-e-devolucoes/">Trocas, cancelamento e reembolso</a> e a <a href="/privacidade/">Política de privacidade</a>.</p>
@@ -197,6 +197,9 @@ async function load() {
   try {
     const { data } = await api(`/products/${slug}`);
     render(data);
+    // Aviso global de contrato digital (conteúdo em scripts/seo/trust.py): só aparece com um produto carregado.
+    const notice = document.querySelector('[data-contract-notice]');
+    if (notice) notice.hidden = false;
     // Galeria e "adicionar ao carrinho" (mesmo script das páginas do servidor).
     await import('./product.js?v=3b6552c861');
   } catch (error) {

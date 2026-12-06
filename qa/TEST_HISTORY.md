@@ -14,3 +14,13 @@
 - Rodada 2 (jornadas): serviço → orçamento → envio (mock); loja → adicionar ao carrinho → carrinho. **176 aprovados, 0 reprovados.**
 - Rodada 3 (segurança/build/regressão): SEO 0 erros/3 avisos preexistentes; versões de cache OK; 6/6 testes; JS válido; nenhum `style=""` inline; CSP idêntica ao commit anterior em todas as páginas; `cavax-back` sem alterações (`git status` vazio, HEAD a2129df); nenhuma requisição a terceiros.
 - Métricas locais (localhost, Chromium headless, sem throttling): LCP desktop 120ms / mobile 108ms; CLS 0,0072 / 0,0016.
+
+## 2026-12-06 — Transparência na contratação (branch `transparencia-contratacao`, não publicado)
+- Rodada 1: `qa/e2e.cjs` **176/176**; `audit.py` 0 erros (4 avisos preexistentes); `asset-versions --check` OK; `node --check` OK.
+- Rodada 2 (`cavax-back`, `npm run test:e2e`): **18/18**.
+  - Novo teste "transparência": selo → `#contrato`, 11 itens, 4 cartões, FAQ, sem PERDEUBLACK/preço/nota fiscal, sem rolagem lateral em 1440/375.
+  - O teste também cobre as 4 páginas de serviço com o bloco e o GTM preservado, o aviso na hospedagem e o aviso oculto com produto inexistente.
+  - Produto: aviso visível com o produto carregado.
+  - `/cavax-atendimento/` entrou nas checagens de layout e de acessibilidade (axe).
+- Rodada 3: `test:csp` **7/7**; `npm test` **97/97**.
+- Correção feita: o gerador das páginas de serviço não emitia mais `<meta name="cavax-gtm">` nem `<!--email_off-->`, que estavam só nas páginas publicadas. Os dois foram restaurados no gerador.
