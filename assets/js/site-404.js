@@ -1,7 +1,7 @@
 // Site estático: converte endereços antigos/compartilhados para o formato do GitHub Pages.
 //   /loja/produto/slug      → /loja/produto/?p=slug
 //   /loja/categoria/slug    → /loja/?categoria=slug
-//   /loja/pedido/CODIGO?t=… → /loja/pedido/?c=CODIGO&t=… (inclusive o retorno do Mercado Pago)
+//   /loja/pedido/CODIGO?t=… → /loja/pedido/?c=CODIGO&t=… (inclusive o retorno da InfinitePay)
 const path = location.pathname;
 const qs = new URLSearchParams(location.search);
 let target = null;

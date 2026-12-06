@@ -37,10 +37,10 @@ function section(id, title, body, intro = '') {
   return `<section class="c-section" id="${id}" aria-labelledby="${id}-t"><div class="c-section-head"><h2 id="${id}-t">${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div>${body}</section>`;
 }
 
-// Gateway dos pedidos novos (de /site/settings): muda os textos de pagamento sem mudar o resto da página.
-let gateway = 'mercadopago';
-const gatewayPelo = () => (gateway === 'infinitepay' ? 'pela InfinitePay' : 'pelo Mercado Pago');
-const gatewayDo = () => (gateway === 'infinitepay' ? 'da InfinitePay' : 'do Mercado Pago');
+// Pagamento: InfinitePay (Pix e cartão até 12x na página de pagamento dela).
+const gateway = 'infinitepay';
+const gatewayPelo = () => 'pela InfinitePay';
+const gatewayDo = () => 'da InfinitePay';
 
 function paymentSummary(p) {
   const pay = p.commercial?.payment || {};
@@ -196,7 +196,7 @@ function render(p) {
     form?.requestSubmit();
   });
   const box = root.querySelector('[data-installments]');
-  if (box) mountInstallments(box, { formatBRL });
+  if (box) mountInstallments(box);
 }
 
 async function load() {
@@ -205,8 +205,7 @@ async function load() {
     return;
   }
   try {
-    const [{ data }, settings] = await Promise.all([api(`/products/${slug}`), api('/site/settings').catch(() => null)]);
-    if (settings?.data?.payments?.provider === 'infinitepay') gateway = 'infinitepay';
+    const { data } = await api(`/products/${slug}`);
     render(data);
     // Galeria e "adicionar ao carrinho" (mesmo script das páginas do servidor).
     await import('./product.js');

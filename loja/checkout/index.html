@@ -33,6 +33,7 @@
   
 </head>
 <body class="page-checkout">
+<!--email_off-->
   
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="nav" id="nav">
@@ -108,12 +109,8 @@
               <p class="notice notice-warning" data-payments-off hidden>O pagamento online ainda não está ativo. Você pode registrar o pedido e nossa equipe entrará em contato para combinar o pagamento.</p>
               
               <label class="pay-option">
-                <input type="radio" name="paymentMethod" value="pix" checked>
-                <span><strong>PIX <em class="pix-badge">10% de desconto</em></strong><small>Aprovação na hora. O QR Code e o código copia e cola aparecem logo após confirmar o pedido.</small></span>
-              </label>
-              <label class="pay-option">
-                <input type="radio" name="paymentMethod" value="mercadopago">
-                <span><strong>Cartão de crédito, débito e outros</strong><small>Pagamento seguro no ambiente do processador de pagamento.</small></span>
+                <input type="radio" name="paymentMethod" value="infinitepay" checked>
+                <span><strong>Pix ou cartão de crédito <em class="pix-badge" data-pix-badge hidden></em></strong><small>Pagamento seguro no ambiente da InfinitePay: Pix na hora ou cartão em até 12x.<span data-pix-note hidden> O desconto do Pix é aplicado na página da InfinitePay (não acumula com cupom).</span></small></span>
               </label>
               <p class="field-error" data-error-for="paymentMethod"></p>
             </fieldset>
@@ -212,6 +209,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="/assets/js/main.js?v=68bae9c877"></script>
-  <script type="module" src="/assets/js/checkout.js?v=b1d9139586"></script>
+  <script type="module" src="/assets/js/checkout.js?v=017806d4ab"></script>
+<!--/email_off-->
 </body>
 </html>
