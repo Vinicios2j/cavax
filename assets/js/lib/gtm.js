@@ -88,10 +88,12 @@ export function trackingAllowed() {
  * Evento para o GTM. ecommerce: limpa o objeto anterior antes (evita misturar itens de eventos diferentes).
  * Retorna false quando não há consentimento (o evento não é registrado).
  */
-export function pushEvent(event, params = {}, { ecommerce = false } = {}) {
+export function pushEvent(event, params = {}, { ecommerce = false, onProcessed } = {}) {
   if (!trackingAllowed()) return false;
   if (ecommerce) window.dataLayer.push({ ecommerce: null });
-  window.dataLayer.push({ event, ...params });
+  // eventCallback: o próprio GTM chama quando terminou de processar o evento (tags disparadas). Sem eventTimeout de
+  // propósito — se o contêiner não carregar (bloqueado, rede), o callback não roda e nada é marcado como enviado.
+  window.dataLayer.push({ event, ...params, ...(onProcessed ? { eventCallback: onProcessed } : {}) });
   return true;
 }
 

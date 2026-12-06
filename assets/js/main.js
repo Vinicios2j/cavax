@@ -1,6 +1,6 @@
 import { api, setCsrf, showFieldErrors, setStatus, toast } from './lib/api.js?v=fc19d30e4b';
 import { cart, updateBadge, enableServerSync } from './lib/cart.js?v=1dbfc91275';
-import { GTM_ID, readConsent, saveConsent, loadGtm, revokeGoogle, pushEvent } from './lib/gtm.js?v=1a79a04cbb';
+import { GTM_ID, readConsent, saveConsent, loadGtm, revokeGoogle, pushEvent } from './lib/gtm.js?v=513732f62c';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

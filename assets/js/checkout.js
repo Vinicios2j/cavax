@@ -3,7 +3,7 @@ import { cart } from './lib/cart.js?v=1dbfc91275';
 import { emit } from './lib/track.js?v=0bf4939abb';
 import { legalVersions, preloadLegal } from './lib/legal.js?v=1f474f26ca';
 import { storedCreatorCode } from './lib/creator-ref.js?v=6a9ca332b1';
-import { pushOnce, ecommerceItems } from './lib/gtm.js?v=1a79a04cbb';
+import { pushOnce, ecommerceItems } from './lib/gtm.js?v=513732f62c';
 
 preloadLegal();
 

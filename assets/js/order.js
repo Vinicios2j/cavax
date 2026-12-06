@@ -1,6 +1,6 @@
 import { api, setCsrf, setStatus, toast, escapeHtml, formatBRL, productUrl, IS_STATIC } from './lib/api.js?v=fc19d30e4b';
 import { contractSectionHtml, projectSectionHtml } from './lib/order-contract.js?v=2edfaee5dc';
-import { trackingAllowed, pushEvent } from './lib/gtm.js?v=1a79a04cbb';
+import { trackingAllowed, pushEvent } from './lib/gtm.js?v=513732f62c';
 import { cardSectionHtml, mountCard } from './lib/card.js?v=90ec07dcf6';
 
 // Sessão do cliente (para o token CSRF das ações).
@@ -101,29 +101,37 @@ async function renderStaticOrder(root) {
 }
 
 /**
- * Conversão de compra (dataLayer "purchase"): só com pagamento aprovado e conferido no servidor, e só com consentimento.
- * O servidor entrega o evento UMA vez por pedido — recarregar, reabrir ou abrir em outro aparelho não duplica.
- * transaction_id = código do pedido (o Google Ads também descarta transações repetidas).
+ * Conversão "Compra aprovada" (Google Ads via GTM — evento "purchase" no dataLayer).
+ *  - Quem decide é o servidor: o evento só vem com pagamento aprovado PELO GATEWAY (webhook/consulta ao Mercado Pago),
+ *    com o código do pedido como transaction_id e o valor confirmado em reais. Nada da URL ou do navegador.
+ *  - Só com consentimento (o GTM nem carrega sem ele).
+ *  - Uma vez por carregamento de página (memória). "Enviado" só é gravado quando o GTM confirma que processou o
+ *    evento; se a tag não carregar, a próxima visita tenta de novo e o Google Ads deduplica pelo transaction_id.
+ *  - Nunca atrapalha a página do pedido.
  */
+const purchaseSent = new Set();
 async function reportPurchase(order, token) {
-  if (!['aprovado', 'aprovado_manual'].includes(order.paymentStatus) || !trackingAllowed()) return;
+  if (order.paymentStatus !== 'aprovado' || !trackingAllowed() || purchaseSent.has(order.code)) return;
   const key = `cavax_purchase_${order.code}`;
   try {
     if (localStorage.getItem(key)) return;
   } catch {
-    /* segue: o servidor ainda impede duplicação */
+    /* sem localStorage: segue (o Google Ads deduplica pelo transaction_id) */
   }
+  purchaseSent.add(order.code);
   try {
     const { data } = await api(`/orders/${encodeURIComponent(order.code)}/conversion`, { method: 'POST', body: { t: token || undefined } });
-    try {
-      localStorage.setItem(key, '1');
-    } catch {
-      /* ignore */
-    }
     if (!data.report || !data.event) return;
-    pushEvent('purchase', { ecommerce: { transaction_id: String(data.event.transaction_id), value: Number(data.event.value), currency: 'BRL', items: data.event.items } }, { ecommerce: true });
+    const markSent = () => {
+      try {
+        localStorage.setItem(key, '1');
+      } catch {
+        /* ignore */
+      }
+    };
+    pushEvent('purchase', { ecommerce: { transaction_id: String(data.event.transaction_id), value: Number(data.event.value), currency: 'BRL', items: data.event.items } }, { ecommerce: true, onProcessed: markSent });
   } catch {
-    /* sem conversão: nunca atrapalha a página do pedido */
+    purchaseSent.delete(order.code); // falha de rede: permite nova tentativa
   }
 }
 
