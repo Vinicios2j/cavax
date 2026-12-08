@@ -1,5 +1,5 @@
 // Página /hospedagem/: valores e disponibilidade vêm da API (o HTML traz a versão estática para leitura e SEO).
-import { loadCatalog, planCardHtml, openSubscribe } from './lib/hosting.js?v=6e185f45b7';
+import { loadCatalog, planCardHtml, openSubscribe } from './lib/hosting.js?v=c3569e4f36';
 
 const grid = document.querySelector('[data-host-plans]');
 const soon = document.querySelector('[data-host-soon]');

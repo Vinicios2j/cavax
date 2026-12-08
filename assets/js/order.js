@@ -95,7 +95,7 @@ async function renderStaticOrder(root) {
     <p><a class="btn btn-outline" href="/loja/">Voltar à loja</a> <a class="text-link" href="/conta/">Minha conta</a></p>`;
   reportPurchase(order, token);
   // Oferta de hospedagem (opcional, pagamento separado). Nunca atrapalha a página do pedido.
-  import('./lib/hosting.js?v=6e185f45b7').then((m) => m.mountOrderOffer(root.querySelector('[data-host-offer]'), order)).catch(() => null);
+  import('./lib/hosting.js?v=c3569e4f36').then((m) => m.mountOrderOffer(root.querySelector('[data-host-offer]'), order)).catch(() => null);
   const cardRoot = root.querySelector('[data-card-pay]');
   if (cardRoot) {
     await ready;

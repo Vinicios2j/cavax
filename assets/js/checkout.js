@@ -326,4 +326,4 @@ if (IS_STATIC) {
 }
 
 // Oferta de hospedagem (opcional, cobrada à parte, nada é adicionado a este pedido).
-import('./lib/hosting.js?v=6e185f45b7').then((m) => m.mountCheckoutOffer(document.querySelector('[data-host-offer]'))).catch(() => null);
+import('./lib/hosting.js?v=c3569e4f36').then((m) => m.mountCheckoutOffer(document.querySelector('[data-host-offer]'))).catch(() => null);

@@ -9,6 +9,32 @@ const ICONS = {
   layers: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
   coffee: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c-.6 1 .6 2 0 3M12 3c-.6 1 .6 2 0 3"/></svg>'
 };
+Object.assign(ICONS, {
+  calendar: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  star: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  pix: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 3.4 3.4-3.4 3.4-3.4-3.4zM12 14.4l3.4 3.4-3.4 3.4-3.4-3.4zM2.8 12l3.4-3.4 3.4 3.4-3.4 3.4zM14.4 12l3.4-3.4 3.4 3.4-3.4 3.4z"/></svg>',
+  card: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>'
+});
+
+/** Inclinação 3D leve do resumo seguindo o cursor (só mouse e sem "reduzir movimento"). */
+function tilt(el) {
+  if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateZ(6px)`;
+  });
+  el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+}
+
+/** Opção do modal: o rádio real cobre o cartão inteiro (acessível pelo teclado e clicável em qualquer ponto). */
+function tileHtml({ name, value, checked = false, required = false, icon = '', badge = '', title, main = '', sub = '' }) {
+  return `<label class="host-tile"><input type="radio" name="${name}" value="${escapeHtml(value)}"${checked ? ' checked' : ''}${required ? ' required' : ''}>
+    <span class="ht-face">${badge ? `<span class="ht-badge">${escapeHtml(badge)}</span>` : ''}<span class="ht-icon">${icon}</span>
+    <span class="ht-title">${escapeHtml(title)}</span>${main ? `<span class="ht-main">${main}</span>` : ''}${sub ? `<span class="ht-sub">${escapeHtml(sub)}</span>` : ''}
+    <span class="ht-dot" aria-hidden="true"></span></span></label>`;
+}
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—');
 const CYCLE = { monthly: 'Mensal', annual: 'Anual' };
 
@@ -80,19 +106,19 @@ export async function openSubscribe({ plan, cycle = 'monthly', checkoutRef = nul
   box.innerHTML = `${head}
     ${checkoutRef ? `<p class="host-two-pay" role="note"><strong>São dois pagamentos separados:</strong> o do projeto (pedido ${escapeHtml(checkoutRef)}) e o da hospedagem. Um não depende do outro; contratar a hospedagem é opcional.</p>` : ''}
     <form class="host-form" novalidate>
-      <fieldset><legend>Plano</legend><div class="host-options">${plans.map((p) => `<label class="host-opt"><input type="radio" name="plan" value="${escapeHtml(p.slug)}"${p.slug === plan ? ' checked' : ''} required> <span><strong>${escapeHtml(p.name)}</strong> ${formatBRL(p.monthlyCents)}/mês ou ${formatBRL(p.annualCents)}/ano</span></label>`).join('')}</div></fieldset>
-      <fieldset><legend>Período</legend><div class="host-options">
-        <label class="host-opt"><input type="radio" name="cycle" value="monthly"${cycle === 'monthly' ? ' checked' : ''}> <span><strong>Mensal</strong></span></label>
-        <label class="host-opt"><input type="radio" name="cycle" value="annual"${cycle === 'annual' ? ' checked' : ''}> <span><strong>Anual</strong> (valor integral, com economia)</span></label></div></fieldset>
-      <fieldset><legend>Forma de pagamento</legend><div class="host-options">
-        <label class="host-opt"><input type="radio" name="method" value="pix" checked> <span><strong>Pix</strong></span></label>
-        <label class="host-opt" data-card-opt><input type="radio" name="method" value="card"> <span><strong>Cartão de crédito</strong></span></label></div>
-        <p class="muted-line" data-method-note></p></fieldset>
+      <fieldset><legend>Plano</legend><div class="host-tiles host-tiles-plans">${plans.map((p) => tileHtml({ name: 'plan', value: p.slug, checked: p.slug === plan, required: true, icon: ICONS[p.icon] || ICONS.server, badge: p.highlight ? 'Mais completo' : '', title: p.name, main: `${formatBRL(p.monthlyCents)}<small>/mês</small>`, sub: `ou ${formatBRL(p.annualCents)}/ano` })).join('')}</div></fieldset>
+      <fieldset><legend>Período</legend><div class="host-tiles host-tiles-2">
+        ${tileHtml({ name: 'cycle', value: 'monthly', checked: cycle === 'monthly', icon: ICONS.calendar, title: 'Mensal', sub: 'Vale 30 dias por pagamento' })}
+        ${tileHtml({ name: 'cycle', value: 'annual', checked: cycle === 'annual', icon: ICONS.star, badge: 'Economia', title: 'Anual', sub: 'Valor integral do ano' })}</div></fieldset>
+      <fieldset><legend>Forma de pagamento</legend><div class="host-tiles host-tiles-2">
+        ${tileHtml({ name: 'method', value: 'pix', checked: true, icon: ICONS.pix, title: 'Pix', sub: 'Confirmação na hora' })}
+        ${tileHtml({ name: 'method', value: 'card', icon: ICONS.card, title: 'Cartão de crédito', sub: 'Campos seguros do Mercado Pago' })}</div>
+        <p class="host-note" data-method-note></p></fieldset>
       <div class="host-summary" data-summary aria-live="polite"></div>
-      <label class="check"><input type="checkbox" name="acceptTerms" required> Li e aceito as <a href="/hospedagem/#condicoes" target="_blank" rel="noopener">condições da hospedagem<span class="sr-only"> (abre em nova aba)</span></a> e os <a href="/termos-de-compra/" target="_blank" rel="noopener">termos de compra<span class="sr-only"> (abre em nova aba)</span></a>.</label>
-      <label class="check" data-recurring hidden><input type="checkbox" name="acceptRecurring"> Autorizo a cobrança <strong>automática e mensal</strong> no meu cartão pelo Mercado Pago, no valor informado acima, até eu cancelar.</label>
-      <button class="btn btn-primary" type="submit">Confirmar contratação</button>
-      <p class="form-status" role="status" aria-live="polite"></p>
+      <label class="host-check"><input type="checkbox" name="acceptTerms" required><span class="host-check-box" aria-hidden="true"></span><span>Li e aceito as <a href="/hospedagem/#condicoes" target="_blank" rel="noopener">condições da hospedagem<span class="sr-only"> (abre em nova aba)</span></a> e os <a href="/termos-de-compra/" target="_blank" rel="noopener">termos de compra<span class="sr-only"> (abre em nova aba)</span></a>.</span></label>
+      <label class="host-check" data-recurring hidden><input type="checkbox" name="acceptRecurring"><span class="host-check-box" aria-hidden="true"></span><span>Autorizo a cobrança <strong>automática e mensal</strong> no meu cartão pelo Mercado Pago, no valor informado acima, até eu cancelar.</span></label>
+      <div class="host-submit"><button class="btn btn-primary" type="submit">Confirmar contratação</button>
+      <p class="form-status" role="status" aria-live="polite"></p></div>
     </form>
     <div data-pay></div>`;
   const form = box.querySelector('form');
@@ -108,19 +134,23 @@ export async function openSubscribe({ plan, cycle = 'monthly', checkoutRef = nul
     form.querySelector('[data-method-note]').textContent = cyc === 'monthly' ? (m.monthly.card ? catalog.conditions.pixMonthlyNote : `${catalog.conditions.cardRecurringNote} ${catalog.conditions.pixMonthlyNote}`) : catalog.conditions.annualNote;
     const recurring = cyc === 'monthly' && val('method') === 'card';
     form.querySelector('[data-recurring]').hidden = !recurring;
-    if (!val('plan')) return;
+    if (!val('plan')) {
+      form.querySelector('[data-summary]').innerHTML = '<p class="hs-empty">Escolha um plano para ver o resumo e o valor.</p>';
+      return;
+    }
     try {
       ({ data: quote } = await api('/hosting/quote', { method: 'POST', body: { plan: val('plan'), cycle: cyc, method: val('method') } }));
-      const opt = quote.options.length > 1 ? `<p>No cartão: ${quote.options.map((o) => `${o.installments}x de ${formatBRL(o.installmentCents)}${o.interestFree ? '' : ` (total ${formatBRL(o.totalCents)})`}`).join(' · ')}. Parcelas são só deste pagamento anual.</p>` : '';
-      form.querySelector('[data-summary]').innerHTML = `<p><strong>${escapeHtml(quote.plan.name)} · ${CYCLE[cyc]} · ${val('method') === 'pix' ? 'Pix' : 'Cartão'}</strong></p>
-        <p class="host-total">${formatBRL(quote.amountCents)} <span>${cyc === 'annual' ? 'por ano' : 'por mês'}</span></p>
-        <p>${escapeHtml(quote.summary)}</p>${opt}
-        <p class="muted-line">Vigência: ${escapeHtml(quote.periodLabel)}. Sem pagamento após o vencimento, a hospedagem é suspensa depois de ${quote.graceDays} dias (os dados não são apagados). Cancelamento a qualquer momento em Minha conta; arrependimento em até ${quote.withdrawalDays} dias do primeiro pagamento.</p>`;
+      const opt = quote.options.length > 1 ? `<p class="hs-text">No cartão: ${quote.options.map((o) => `${o.installments}x de ${formatBRL(o.installmentCents)}${o.interestFree ? '' : ` (total ${formatBRL(o.totalCents)})`}`).join(' · ')}. Parcelas são só deste pagamento anual.</p>` : '';
+      form.querySelector('[data-summary]').innerHTML = `<div class="hs-top"><span class="hs-label">${escapeHtml(quote.plan.name)} · ${CYCLE[cyc]} · ${val('method') === 'pix' ? 'Pix' : 'Cartão'}</span>
+        <p class="host-total">${formatBRL(quote.amountCents)} <span>${cyc === 'annual' ? 'por ano' : 'por mês'}</span></p></div>
+        <p class="hs-text">${escapeHtml(quote.summary)}</p>${opt}
+        <p class="hs-fine">Vigência: ${escapeHtml(quote.periodLabel)}. Sem pagamento após o vencimento, a hospedagem é suspensa depois de ${quote.graceDays} dias (os dados não são apagados). Cancelamento a qualquer momento em Minha conta; arrependimento em até ${quote.withdrawalDays} dias do primeiro pagamento.</p>`;
     } catch (error) {
       form.querySelector('[data-summary]').textContent = error.message;
     }
   };
   form.addEventListener('change', refresh);
+  tilt(form.querySelector('[data-summary]'));
   await refresh();
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
