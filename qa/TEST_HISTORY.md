@@ -24,3 +24,10 @@
   - `/cavax-atendimento/` entrou nas checagens de layout e de acessibilidade (axe).
 - Rodada 3: `test:csp` **7/7**; `npm test` **97/97**.
 - Correção feita: o gerador das páginas de serviço não emitia mais `<meta name="cavax-gtm">` nem `<!--email_off-->`, que estavam só nas páginas publicadas. Os dois foram restaurados no gerador.
+
+
+## 08/12/2026 — Simulador de sites (branch simulador-modelos)
+- Rodada 1 (funcionalidades): recomendador/briefing/paridade 17/17; back 101/101 (simulator.test 4/4).
+- Rodada 2 (jornadas): e2e simulador 8/8 — 39 combinações em 360 (sem WebGL)/768/1440, carrinho/agenda/sacola/filtros/progresso/busca/painel simulados, marca com XSS e logo, logo inválido, recomendação e comparação, produto → simulador → produto sem compra, rascunho no painel e erro da API.
+- Rodada 3 (segurança/regressão): CSP 8/8 (política por caminho), e2e site 18/18, qa/e2e.cjs 176/176, audit 0 erros, asset-versions OK; axe sem violações graves no simulador e em todas as páginas das prévias.
+- Bug: BUG-009 (contraste/transições nas prévias) corrigido e retestado.

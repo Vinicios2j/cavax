@@ -3,6 +3,7 @@
 import { api, escapeHtml, assetUrl, categoryUrl, formatBRL } from './lib/api.js?v=fc19d30e4b';
 import { priceHtml, breadcrumbsHtml, setMeta, errorBox } from './lib/render.js?v=8be96b72de';
 import { mountInstallments } from './lib/installments.js?v=2938c6da6d';
+import { STYLES } from './sim/registry.js?v=6f2a035a16';
 
 const root = document.querySelector('[data-product-root]');
 const slug = (new URLSearchParams(location.search).get('p') || '').trim().toLowerCase();
@@ -189,6 +190,62 @@ function render(p) {
   if (box) mountInstallments(box, { formatBRL });
 }
 
+/**
+ * Simulador: se este produto tem modelos publicados no painel, mostra "Visualizar modelos de site" (sem tirar o
+ * "Adicionar ao carrinho") e, se o cliente voltou do simulador, a referência do estilo escolhido. Não adiciona
+ * nada ao carrinho; a referência só pode ser copiada para enviar à equipe.
+ */
+async function mountSimulator(p) {
+  let types;
+  try {
+    ({ data: { types } } = await api('/simulator/catalog'));
+  } catch {
+    return; // sem simulador disponível: a página do produto segue igual
+  }
+  const t = (types || []).find((x) => x.product?.slug === p.slug && x.product?.sku === p.sku);
+  if (!t) return;
+  const styles = STYLES.filter((s) => Array.isArray(t.styles) && t.styles.includes(s.key));
+  if (!styles.length) return;
+  const base = `/loja/modelos/?p=${encodeURIComponent(p.slug)}`;
+  let choice = null;
+  try {
+    const c = JSON.parse(sessionStorage.getItem('cavax_sim_choice') || 'null');
+    if (c && c.slug === p.slug && styles.some((s) => s.key === c.style) && Date.now() - Number(c.t) < 864e5) choice = c;
+  } catch {
+    choice = null;
+  }
+  const label = (k) => STYLES.find((s) => s.key === k)?.label || k;
+  const box = document.createElement('section');
+  box.className = 'sim-promo';
+  box.setAttribute('aria-labelledby', 'simPromoT');
+  box.innerHTML = `<h2 id="simPromoT">Visualizar modelos de site</h2>
+    <p>Navegue por modelos de demonstração deste produto em ${styles.length} estilo(s) e aplique a sua marca. As prévias são ilustrativas e não alteram preço nem escopo.</p>
+    <div class="sim-promo-thumbs">${styles.map((s) => `<a href="${base}&estilo=${s.key}" data-track="sim_thumb_${s.key}"><img src="/assets/images/sim/${escapeHtml(t.key)}-${s.key}.jpg" alt="" width="480" height="300" loading="lazy" decoding="async"><span>${escapeHtml(s.label)}</span></a>`).join('')}</div>
+    <a class="btn btn-outline btn-small" href="${base}" data-track="sim_open">Visualizar modelos de site</a>
+    ${choice ? `<div class="sim-choice" role="status"><p>Estilo de referência escolhido no simulador: <strong>${escapeHtml(label(choice.style))}</strong></p><button type="button" class="btn btn-ghost btn-small" data-copy-choice>Copiar referência</button><a class="text-link" href="${base}&estilo=${encodeURIComponent(choice.style)}">Trocar</a></div>` : ''}`;
+  box.querySelectorAll('img').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));
+  box.querySelector('[data-copy-choice]')?.addEventListener('click', async (e) => {
+    const text = `Referência de modelo (simulador CAVAX): ${p.name} · estilo ${label(choice.style)}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      e.currentTarget.textContent = 'Referência copiada';
+    } catch {
+      e.currentTarget.textContent = text;
+    }
+  });
+  root.querySelector('.product-info')?.appendChild(box);
+  // Ao lado das chamadas comerciais (sem substituir "Adicionar ao carrinho").
+  const actions = root.querySelector('.c-cta-actions');
+  if (actions) {
+    const a = document.createElement('a');
+    a.className = 'btn btn-outline';
+    a.href = base;
+    a.dataset.track = 'sim_open_cta';
+    a.textContent = 'Visualizar modelos de site';
+    actions.appendChild(a);
+  }
+}
+
 async function load() {
   if (!/^[a-z0-9-]{1,90}$/.test(slug)) {
     root.innerHTML = errorBox('Produto não encontrado.');
@@ -200,6 +257,7 @@ async function load() {
     // Aviso global de contrato digital (conteúdo em scripts/seo/trust.py): só aparece com um produto carregado.
     const notice = document.querySelector('[data-contract-notice]');
     if (notice) notice.hidden = false;
+    mountSimulator(data);
     // Galeria e "adicionar ao carrinho" (mesmo script das páginas do servidor).
     await import('./product.js?v=3b6552c861');
   } catch (error) {
