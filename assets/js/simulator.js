@@ -261,15 +261,41 @@ function renderCta() {
 
 // ------------------------------------------------------------------ prévia (iframe isolado)
 let frame;
+let readyTimer;
+/** Se a prévia não responder (ex.: o servidor proíbe o enquadramento), oferece abrir a demonstração numa aba. */
+function frameFallback() {
+  const stage = root.querySelector('[data-stage]');
+  if (S.frameReady || stage.querySelector('[data-frame-fallback]')) return;
+  const box = document.createElement('div');
+  box.className = 'sim-fallback';
+  box.dataset.frameFallback = '';
+  box.setAttribute('role', 'status');
+  const p = document.createElement('p');
+  p.textContent = 'A prévia não pôde ser exibida aqui. Você pode navegar pela demonstração em uma nova aba (com o conteúdo de exemplo).';
+  const a = document.createElement('a');
+  a.className = 'btn btn-primary btn-small';
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.dataset.fallbackLink = '';
+  const upd = () => { a.href = `/loja/modelos/demo/?tipo=${encodeURIComponent(S.type)}&estilo=${encodeURIComponent(S.style)}`; a.textContent = `Abrir a prévia (${STYLE_LABEL[S.style]}) em nova aba`; };
+  upd();
+  box._upd = upd;
+  box.append(p, a);
+  stage.appendChild(box);
+}
+
 function bindPreview() {
   frame = root.querySelector('[data-frame]');
   const stage = root.querySelector('[data-stage]');
+  readyTimer = setTimeout(frameFallback, 6000);
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow) return; // só a nossa prévia
     const d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.kind === 'ready') {
       S.frameReady = true;
+      clearTimeout(readyTimer);
+      root.querySelector('[data-frame-fallback]')?.remove();
       sendRender();
       emit('preview_opened', { type: S.type, style: S.style });
     } else if (d.kind === 'nav' && typeof d.page === 'string') {
@@ -338,6 +364,7 @@ function fit() {
 }
 
 function sendRender() {
+  root.querySelector('[data-frame-fallback]')?._upd?.();
   if (!S.frameReady || !frame?.contentWindow) return;
   const b = S.brand;
   frame.contentWindow.postMessage(

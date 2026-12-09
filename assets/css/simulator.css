@@ -137,3 +137,5 @@
 }
 @media (max-width:400px){.sim-types{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sim-frame-box,.sim-style,.sim-type,.sim-promo-thumbs img{transition:none}}
+.sim-fallback{position:absolute;inset:44px 16px 16px;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;border-radius:10px;background:rgba(10,10,10,.94);z-index:2}
+.sim-fallback p{max-width:46ch;color:var(--text)}
