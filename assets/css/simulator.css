@@ -13,7 +13,7 @@
 
 /* tipos e estilos (rádios) */
 .sim-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.sim-type{display:grid;gap:4px;text-align:left;padding:16px;border:1px solid var(--line2);border-radius:var(--radius-lg);background:var(--card);cursor:pointer;transition:border-color .2s,transform .16s var(--ease-out)}
+.sim-type{display:grid;align-content:start;gap:4px;text-align:left;padding:16px;border:1px solid var(--line2);border-radius:var(--radius-lg);background:var(--card);cursor:pointer;transition:border-color .2s,transform .16s var(--ease-out)}
 .sim-type:hover{border-color:#5a5446}
 .sim-type[aria-checked="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .sim-type-name{color:var(--white);font-weight:650}
