@@ -48,3 +48,9 @@
 - Modo vitrine (`vitrine=1`, só na central): marca fictícia por segmento com emblema próprio e faixa "Marcas parceiras (nomes fictícios)". No simulador continua "Sua Marca" (espaço da marca do cliente) — teste garante.
 - Central: estilo padrão Híbrido (3D); miniaturas por segmento e as 39 do simulador regeneradas.
 - Testes: unit 22/22, simulador 9/9 (axe nas 39 combinações), apresentação 10/10 (novas checagens da vitrine), site 19/19, CSP 8/8, audit 0 erros. Vitrine: axe + rolagem lateral em 45 combinações × 390/1280 = 90 verificações, 0 problemas (após corrigir estouro de 2px do rodapé no celular).
+
+## 2026-12-10 — Central v2: atendimento pelo WhatsApp do cliente, 3D e rodapé
+- Atendimento: número do cliente (validação BR com DDD), botões de contato/envio e resumo da reunião indo para o WhatsApp dele; dados só em sessionStorage; "Encerrar" apaga.
+- Visual: cena WebGL no topo (motor próprio do simulador, sem biblioteca externa), cartões com inclinação 3D, miniaturas em perspectiva, seção "Como trabalhamos", chamada final e rodapé institucional completo da home (CNPJ, links, contato).
+- Testes: unit 24/24 (+2: telefone e resumo), apresentação 12/12 (+2: jornada do atendimento com verificação de que nome/telefone não saem em nenhuma requisição; axe no painel), simulador 9/9, site 19/19, CSP 8/8, qa/e2e.cjs, audit 0 erros, asset-versions OK.
+- Ajustes durante o trabalho: cena 3D sobrepondo a grade de segmentos no desktop (limitada à área do título); passos do método herdando estilos da linha do tempo da home (texto oculto) — classe removida.

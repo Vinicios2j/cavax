@@ -49,3 +49,21 @@ test('página: noindex, fora do sitemap e de qualquer menu público', () => {
   for (const f of pages) assert.doesNotMatch(fs.readFileSync(new URL(f, root), 'utf8'), /href="\/apresentacao\//, `${f} não aponta para a central`);
   assert.doesNotMatch(html, /unsafe-inline|<script(?![^>]*\bsrc=)[^>]*>/, 'sem script inline');
 });
+
+import { normalizePhone, formatPhone, buildSummary, greeting } from '../../assets/js/lib/presentation-data.js';
+
+test('normalizePhone: aceita formatos com DDD e rejeita inválidos', () => {
+  for (const ok of ['(11) 91234-5678', '11912345678', '+55 11 91234-5678', '5511912345678', '011 91234-5678', '(21) 3456-7890']) assert.match(normalizePhone(ok), /^55\d{10,11}$/, ok);
+  for (const bad of ['', '1234', '91234-5678', '(00) 91234-5678', '(11) 81234-5678', '(11) 0234-5678', 'abc', '119123456789012']) assert.equal(normalizePhone(bad), null, bad);
+  assert.equal(formatPhone('5511912345678'), '(11) 91234-5678');
+  assert.equal(formatPhone('552134567890'), '(21) 3456-7890');
+});
+
+test('buildSummary: saudação, demonstrações identificadas como fictícias, produtos com valores e links absolutos', () => {
+  const t = buildSummary({ client: { name: 'Ana Souza', company: 'ACME' }, demos: [{ title: 'Landing', url: '/loja/modelos/demo/?seg=oficina&vitrine=1' }], products: [{ name: 'Site', price: 'R$ 100,00', pix: 'R$ 90,00', url: '/loja/produto/?slug=site' }], origin: 'https://cavax.com.br' });
+  assert.match(t, /^Olá, Ana! Aqui é da CAVAX\. Obrigado pela conversa sobre a ACME\./);
+  assert.match(t, /fictícias/);
+  assert.match(t, /https:\/\/cavax\.com\.br\/loja\/modelos\/demo\/\?seg=oficina&vitrine=1/);
+  assert.match(t, /• Site: R\$ 100,00 ou R\$ 90,00 no PIX/);
+  assert.equal(greeting(null), 'Olá! Aqui é da CAVAX.');
+});

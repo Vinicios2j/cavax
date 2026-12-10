@@ -3,10 +3,13 @@
 //   consulta; as demonstrações são os modelos do simulador (empresas fictícias, sempre identificadas).
 // - Não envia nada sozinho: o formulário de orçamento é o mesmo da página inicial (tratado em main.js).
 // - O segmento escolhido fica só nesta aba (sessionStorage) e serve para filtrar demonstrações e montar a
-//   mensagem do WhatsApp. Sem dados pessoais.
+//   mensagem do WhatsApp.
+// - Atendimento: o representante pode informar nome/empresa/WhatsApp do cliente. Ficam SÓ nesta aba
+//   (sessionStorage), nunca vão para a API, analytics ou URL do site; servem para abrir o WhatsApp do cliente
+//   (wa.me) com demonstrações, produtos e um resumo. "Encerrar atendimento" apaga tudo.
 import { api, formatBRL, escapeHtml, assetUrl, productUrl, toast } from './lib/api.js?v=fc19d30e4b';
 import { TYPES, STYLES } from './sim/registry.js?v=cddd92630b';
-import { SEGMENTS, demoTypesFor, thumbUrl } from './lib/presentation-data.js?v=5f1b7f9224';
+import { SEGMENTS, demoTypesFor, thumbUrl, normalizePhone, formatPhone, firstName, greeting, buildSummary } from './lib/presentation-data.js?v=07af080bf4';
 
 const WA = '5521999287921';
 const KEY = 'cavax_apresentacao_seg';
@@ -25,16 +28,77 @@ let catalog = null; // /simulator/catalog → tipo → produto real
 
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 
-// ---------- WhatsApp: mensagem com o segmento (sem nome, telefone ou dados do cliente) ----------
+// ---------- Atendimento: cliente desta reunião (só nesta aba) ----------
+const CKEY = 'cavax_apresentacao_cliente';
+const VKEY = 'cavax_apresentacao_vistos';
+const SKIP = 'cavax_apresentacao_pular';
+const store = {
+  get(k) {
+    try {
+      return JSON.parse(sessionStorage.getItem(k) || 'null');
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      if (v == null) sessionStorage.removeItem(k);
+      else sessionStorage.setItem(k, JSON.stringify(v));
+    } catch {
+      /* aba sem armazenamento: vale só enquanto a página estiver aberta */
+    }
+  }
+};
+let client = (() => {
+  const c = store.get(CKEY);
+  return c && normalizePhone(c.phone) ? { name: String(c.name || '').slice(0, 60), company: String(c.company || '').slice(0, 80), phone: normalizePhone(c.phone) } : null;
+})();
+const seen = Object.assign({ demos: [], products: [] }, store.get(VKEY) || {});
+const productsBySlug = new Map();
+
+const clientWa = (text) => `https://wa.me/${client.phone}?text=${encodeURIComponent(text)}`;
+const absolute = (url) => new URL(url, location.origin).href;
+
+function remember(kind, item, key) {
+  const list = seen[kind];
+  if (!list.some((x) => x.key === key)) list.push({ ...item, key });
+  if (list.length > 8) list.shift();
+  store.set(VKEY, seen);
+  renderAttend();
+}
+function rememberProduct(slug) {
+  const p = productsBySlug.get(slug);
+  if (p) remember('products', { name: p.name, price: formatBRL(p.priceCents), pix: p.pixPriceCents < p.priceCents ? formatBRL(p.pixPriceCents) : '', url: productUrl(p.slug) }, slug);
+}
+
+// ---------- WhatsApp ----------
+// Sem cliente: botão do topo fala com a CAVAX. Com cliente: abre a conversa com ele.
 function waHref(extra = '') {
   const text = `Olá, CAVAX! Conversei com o representante de vocês${current ? ` sobre um projeto para ${current.noun}` : ''}${extra ? ` (${extra})` : ''} e gostaria de um orçamento.`;
   return `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
 }
-const refreshWa = () => $$('[data-wa]').forEach((a) => (a.href = waHref()));
+function refreshWa() {
+  $$('[data-wa]').forEach((a) => {
+    if (client) {
+      a.href = clientWa(`${greeting(client)} Foi um prazer conversar${client.company ? ` sobre a ${client.company}` : ''}. Qualquer dúvida, estou à disposição por aqui.`);
+      a.setAttribute('aria-label', `Abrir conversa no WhatsApp com ${client.name || formatPhone(client.phone)} (abre em nova aba)`);
+      a.classList.add('is-client');
+    } else {
+      a.href = waHref();
+      a.removeAttribute('aria-label');
+      a.classList.remove('is-client');
+    }
+  });
+  $$('[data-wa-cavax]').forEach((a) => (a.href = waHref()));
+}
 
-// ---------- Compartilhar com o cliente (Web Share; senão copia o link) ----------
+// ---------- Enviar ao cliente: WhatsApp dele (se informado); senão compartilhar/copiar ----------
 async function share(url, title) {
-  const full = new URL(url, location.origin).href;
+  const full = absolute(url);
+  if (client) {
+    window.open(clientWa(`${greeting(client)} Segue ${title}: ${full}`), '_blank', 'noopener');
+    return;
+  }
   try {
     if (navigator.share) {
       await navigator.share({ title, url: full });
@@ -52,8 +116,129 @@ async function share(url, title) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-share]');
-  if (b) share(b.dataset.share, b.dataset.shareTitle || 'CAVAX');
+  if (b) {
+    if (b.dataset.kind === 'demo') remember('demos', { title: b.dataset.label, url: b.dataset.share }, b.dataset.share);
+    if (b.dataset.kind === 'product') rememberProduct(b.dataset.slug);
+    share(b.dataset.share, b.dataset.shareTitle || 'CAVAX');
+  }
+  const open = e.target.closest('[data-open]');
+  if (open) remember('demos', { title: open.dataset.label, url: open.getAttribute('href') }, open.getAttribute('href'));
+  const shop = e.target.closest('[data-shop]');
+  if (shop) rememberProduct(shop.dataset.shop);
 });
+
+// ---------- Painel do atendimento ----------
+const dlg = $('#apClient');
+const cform = $('[data-client-form]');
+function openClient() {
+  cform.cName.value = client?.name || '';
+  cform.cCompany.value = client?.company || '';
+  cform.cPhone.value = client ? formatPhone(client.phone) : '';
+  $('#cPhone-error').textContent = '';
+  cform.cPhone.removeAttribute('aria-invalid');
+  $('[data-client-end]').hidden = !client;
+  $('[data-client-skip]').hidden = Boolean(client);
+  $('[data-client-save]').textContent = client ? 'Salvar' : 'Iniciar atendimento';
+  $('#apClientTitle').textContent = client ? 'Cliente desta reunião' : 'Iniciar atendimento';
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+function closeClient() {
+  if (dlg.open) dlg.close();
+}
+function prefillForm() {
+  const f = $('#contactForm');
+  if (!f || !client) return;
+  if (client.name && !f.elements.name.value) f.elements.name.value = client.name;
+  if (!f.elements.phone.value) f.elements.phone.value = formatPhone(client.phone);
+}
+cform.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const phone = normalizePhone(cform.cPhone.value);
+  if (!phone) {
+    $('#cPhone-error').textContent = 'Informe um WhatsApp válido com DDD, por exemplo (11) 91234-5678.';
+    cform.cPhone.setAttribute('aria-invalid', 'true');
+    cform.cPhone.focus();
+    return;
+  }
+  const isNew = !client;
+  client = { name: cform.cName.value.replace(/\s+/g, ' ').trim().slice(0, 60), company: cform.cCompany.value.replace(/\s+/g, ' ').trim().slice(0, 80), phone };
+  store.set(CKEY, client);
+  closeClient();
+  refreshClient();
+  prefillForm();
+  toast(isNew ? `Atendimento iniciado${client.name ? ` com ${firstName(client.name)}` : ''}. Os botões de envio vão para o WhatsApp do cliente.` : 'Dados do cliente atualizados.');
+});
+cform.cPhone.addEventListener('input', () => {
+  cform.cPhone.removeAttribute('aria-invalid');
+  $('#cPhone-error').textContent = '';
+});
+$('[data-client-skip]').addEventListener('click', () => {
+  store.set(SKIP, 1);
+  closeClient();
+});
+$('[data-client-close]').addEventListener('click', () => {
+  store.set(SKIP, 1);
+  closeClient();
+});
+dlg.addEventListener('cancel', () => store.set(SKIP, 1));
+function endClient() {
+  const f = $('#contactForm');
+  if (f && client) {
+    if (f.elements.name.value === client.name) f.elements.name.value = '';
+    if (f.elements.phone.value === formatPhone(client.phone)) f.elements.phone.value = '';
+  }
+  client = null;
+  seen.demos = [];
+  seen.products = [];
+  store.set(CKEY, null);
+  store.set(VKEY, null);
+  closeClient();
+  refreshClient();
+  toast('Atendimento encerrado. Os dados do cliente foram apagados deste aparelho.');
+}
+$('[data-client-end]').addEventListener('click', endClient);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-client-open]')) openClient();
+  if (e.target.closest('[data-client-end-inline]')) endClient();
+});
+
+function renderAttend() {
+  const box = $('[data-attend]');
+  if (!box) return;
+  if (!client) {
+    box.innerHTML = `<div class="ap-attend-card"><div><p class="ap-attend-title">Atendimento</p><p>Adicione o WhatsApp do cliente para enviar a ele os modelos, os produtos e um resumo desta reunião.</p></div><button type="button" class="btn btn-primary" data-client-open>Adicionar cliente</button></div>`;
+    return;
+  }
+  const who = escapeHtml(client.name || formatPhone(client.phone));
+  const summary = buildSummary({ client, segment: current, demos: seen.demos, products: seen.products, origin: location.origin });
+  const items = seen.demos.length + seen.products.length;
+  box.innerHTML = `<div class="ap-attend-card is-on">
+    <div><p class="ap-attend-title">Atendendo ${who}${client.company ? ` · ${escapeHtml(client.company)}` : ''}</p>
+    <p>${escapeHtml(formatPhone(client.phone))} · ${items ? `${items} ${items === 1 ? 'item visto' : 'itens vistos'} entra${items === 1 ? '' : 'm'} no resumo` : 'abra demonstrações e produtos para incluí-los no resumo'}.</p></div>
+    <div class="ap-attend-actions">
+      <a class="btn btn-primary" href="${escapeHtml(clientWa(summary))}" target="_blank" rel="noopener" data-summary>Enviar resumo no WhatsApp<span class="sr-only"> (abre em nova aba)</span></a>
+      <button type="button" class="btn btn-outline" data-client-open>Editar</button>
+      <button type="button" class="btn btn-outline" data-client-end-inline>Encerrar</button>
+    </div></div>`;
+}
+
+function labelShares() {
+  $$('[data-share]').forEach((b) => {
+    b.setAttribute('aria-label', `${client ? 'Enviar no WhatsApp do cliente' : 'Enviar ao cliente'}: ${b.dataset.label || b.dataset.shareTitle}`);
+    b.classList.toggle('is-client', Boolean(client));
+  });
+}
+
+function refreshClient() {
+  const label = $('[data-person-label]');
+  label.textContent = client ? firstName(client.name) || formatPhone(client.phone) : 'Cliente';
+  $('[data-client-open]').classList.toggle('is-on', Boolean(client));
+  $('[data-client-open]').setAttribute('aria-label', client ? `Atendimento: ${client.name || formatPhone(client.phone)}. Editar ou encerrar` : 'Iniciar atendimento: informar o WhatsApp do cliente');
+  labelShares();
+  refreshWa();
+  renderAttend();
+}
 
 // ---------- Segmento ----------
 function setSegment(key, { scroll = false } = {}) {
@@ -69,7 +254,9 @@ function setSegment(key, { scroll = false } = {}) {
   $('[data-client-label]').textContent = current ? current.short : '';
   renderTabs();
   renderDemos();
+  labelShares();
   refreshWa();
+  renderAttend();
   const msg = $('#message');
   if (msg && current && !msg.value.trim()) msg.placeholder = `Ex.: site para ${current.noun}, o que precisa mostrar, prazo desejado…`;
   if (scroll) $('#demonstracoes').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -144,9 +331,9 @@ function renderDemos() {
           ${priceLine(prod)}
           <fieldset class="ap-styles"><legend>Estilo</legend>${styles}</fieldset>
           <div class="ap-demo-actions">
-            <a class="btn btn-primary" data-open href="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" target="_blank" rel="noopener">Abrir demonstração<span class="sr-only"> (abre em nova aba)</span></a>
+            <a class="btn btn-primary" data-open data-label="${escapeHtml(t.name)} (${escapeHtml(STYLES.find((x) => x.key === DEFAULT_STYLE).label)})" href="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" target="_blank" rel="noopener">Abrir demonstração<span class="sr-only"> (abre em nova aba)</span></a>
             ${prod ? `<a class="btn btn-outline" href="${escapeHtml(productUrl(prod.slug))}" target="_blank" rel="noopener">Ver produto<span class="sr-only"> (abre em nova aba)</span></a>` : ''}
-            <button type="button" class="ap-icon-btn" data-share="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" data-share-title="${escapeHtml(t.name)} — modelo demonstrativo CAVAX" aria-label="Enviar esta demonstração ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
+            <button type="button" class="ap-icon-btn" data-share="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" data-kind="demo" data-label="${escapeHtml(t.name)} (${escapeHtml(STYLES.find((x) => x.key === DEFAULT_STYLE).label)})" data-share-title="o modelo ${escapeHtml(t.name)} (demonstração com empresa fictícia)" aria-label="Enviar esta demonstração ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
           </div>
         </div>
       </article>`;
@@ -158,7 +345,10 @@ $('[data-demos]').addEventListener('change', (e) => {
   if (!card || e.target.type !== 'radio') return;
   const seg = (current || SEGMENTS[0]).demo;
   const url = demoUrl(card.dataset.type, e.target.value, seg);
+  const label = `${TYPES[card.dataset.type].name} (${STYLES.find((x) => x.key === e.target.value).label})`;
   $('[data-open]', card).href = url;
+  $('[data-open]', card).dataset.label = label;
+  $('[data-share]', card).dataset.label = label;
   $('[data-share]', card).dataset.share = url;
   $('img', card).src = thumbUrl(current || SEGMENTS[0], card.dataset.type, e.target.value);
 });
@@ -212,7 +402,10 @@ async function showInstallments(btn) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-inst]');
-  if (b) showInstallments(b);
+  if (b) {
+    showInstallments(b);
+    rememberProduct(b.dataset.inst);
+  }
 });
 
 // Prazo: o texto cadastrado no produto para o simulador (não inventa unidade nem número).
@@ -230,8 +423,8 @@ function productCard(p) {
       ${estimateOf(p.slug) ? `<p class="ap-meta">Prazo: ${escapeHtml(estimateOf(p.slug))}</p>` : ''}
       <div class="ap-product-actions">
         <button type="button" class="btn btn-outline" data-inst="${escapeHtml(p.slug)}" aria-expanded="false" aria-controls="${id}">Ver parcelas</button>
-        <a class="btn btn-primary" href="${escapeHtml(productUrl(p.slug))}" target="_blank" rel="noopener">Ver na loja<span class="sr-only"> (abre em nova aba)</span></a>
-        <button type="button" class="ap-icon-btn" data-share="${escapeHtml(productUrl(p.slug))}" data-share-title="${escapeHtml(p.name)} — CAVAX" aria-label="Enviar ${escapeHtml(p.name)} ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
+        <a class="btn btn-primary" href="${escapeHtml(productUrl(p.slug))}" data-shop="${escapeHtml(p.slug)}" target="_blank" rel="noopener">Ver na loja<span class="sr-only"> (abre em nova aba)</span></a>
+        <button type="button" class="ap-icon-btn" data-share="${escapeHtml(productUrl(p.slug))}" data-kind="product" data-slug="${escapeHtml(p.slug)}" data-share-title="${escapeHtml(p.name)} — ${formatBRL(p.priceCents)}${p.pixPriceCents < p.priceCents ? ` ou ${formatBRL(p.pixPriceCents)} no PIX` : ''}" aria-label="Enviar ${escapeHtml(p.name)} ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
       </div>
       <div class="ap-inst" id="${id}" hidden aria-live="polite"></div>
     </div>
@@ -255,10 +448,13 @@ async function loadPrices() {
   if (cat.status === 'fulfilled') {
     catalog = cat.value.data;
     renderDemos();
+    labelShares();
   }
   if (prods.status === 'fulfilled' && prods.value.data?.length) {
     const list = prods.value.data.filter((p) => p.inStock !== false);
+    list.forEach((p) => productsBySlug.set(p.slug, p));
     $('[data-products]').innerHTML = list.map(productCard).join('');
+    labelShares();
     const t = new Date();
     stamp.innerHTML = `Preços consultados na loja hoje às ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}. <button type="button" class="text-link-inline" data-reload-prices>Atualizar</button>`;
   } else {
@@ -295,9 +491,46 @@ function dockSpy() {
   });
 }
 
+// ---------- 3D: cena WebGL do topo (motor próprio do simulador) e cartões com profundidade ----------
+function mount3d() {
+  const box = $('[data-gl]');
+  if (!box || !window.CXGL) return;
+  const inst = window.CXGL.mount(box, 'crystal', ['#0A0A0A', '#FFFFFF', '#C9A54C']);
+  if (inst) box.classList.add('is-gl');
+}
+const TILT = '.ap-demo, .ap-product, .ap-project, .ap-host, .ap-steps li, .ap-seg';
+function tilt() {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target.closest?.(TILT);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+    el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const el = e.target.closest?.(TILT);
+    if (el && !el.contains(e.relatedTarget)) {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    }
+  });
+  document.documentElement.classList.add('ap-can-tilt');
+}
+
 // ---------- Início ----------
 renderSegGrid();
 setSegment(current?.key || null);
+refreshClient();
+prefillForm();
 dockSpy();
 loadPortfolio();
 loadPrices();
+mount3d();
+tilt();
+// Primeira vez nesta aba: oferece iniciar o atendimento (pode pular).
+if (!client && !store.get(SKIP)) openClient();

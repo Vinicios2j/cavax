@@ -43,3 +43,14 @@ NODE_PATH=../cavax-back/node_modules node qa/sim/thumbs.cjs http://127.0.0.1:POR
 ## Testes
 - `node --test qa/presentation/data.test.mjs` — segmentos, tipos, miniaturas, noindex, nenhum link público.
 - `npm run test:e2e:apresentacao` (cavax-back) — navegador real com API local e banco temporário.
+
+## Atendimento (WhatsApp do cliente)
+
+- Ao abrir a central pela primeira vez na aba, aparece **Iniciar atendimento**: nome e empresa (opcionais) e o WhatsApp do cliente, com DDD. "Agora não" dispensa; o botão **Cliente**, no topo, reabre a qualquer momento.
+- Com o cliente informado:
+  - o botão **WhatsApp** do topo abre a conversa **com o cliente**, com uma saudação;
+  - os botões de enviar (demonstrações e produtos) abrem o WhatsApp do cliente com o link;
+  - a seção Contato mostra **Enviar resumo no WhatsApp**, com os modelos e produtos vistos na reunião, valores do dia e links;
+  - o formulário de orçamento já vem com nome e WhatsApp preenchidos;
+  - o WhatsApp da CAVAX continua disponível na seção Contato.
+- Privacidade: os dados ficam só no navegador do representante, nesta aba (`sessionStorage`). Não vão para a API, analytics nem URL do site; saem apenas quando o representante abre o WhatsApp. **Encerrar** apaga tudo (feche ao terminar a reunião, principalmente em aparelho compartilhado).

@@ -29,9 +29,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/assets/css/main.css?v=d25c1fd849">
+  <link rel="stylesheet" href="/assets/css/main.css?v=7086d2ea81">
   <link rel="stylesheet" href="/assets/css/services.css?v=d79c30ee4d">
-  <link rel="stylesheet" href="/assets/css/presentation.css?v=7483e24bb4">
+  <link rel="stylesheet" href="/assets/css/presentation.css?v=2a2ced0d87">
   
 </head>
 <body class="page-presentation">
@@ -45,15 +45,23 @@
       </picture>
     </a>
     <button class="ap-client" type="button" data-pick-segment hidden><span class="sr-only">Segmento do cliente: </span><span data-client-label></span></button>
+    <button class="ap-person" type="button" data-client-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/></svg><span data-person-label>Cliente</span></button>
     <a class="ap-wa" href="https://wa.me/5521999287921" target="_blank" rel="noopener" data-wa><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5a8.4 8.4 0 1 1 15.6-4.4z"/><path d="M8.6 9.2c.4 2.6 2.4 4.7 5.2 5.4"/></svg><span>WhatsApp</span><span class="sr-only"> (abre em nova aba)</span></a>
   </header>
 
   <main id="conteudo" tabindex="-1">
     <section class="ap-hero" id="inicio" aria-labelledby="apTitle">
+      <div class="ap-hero-3d" data-gl aria-hidden="true"><span class="ap-orb"></span></div>
       <div class="ap-wrap">
         <p class="eyebrow"><i></i>Central de apresentação</p>
         <h1 id="apTitle">Tecnologia sob medida <em>para o seu negócio.</em></h1>
         <p class="ap-lead">Sites, sistemas e automações desenvolvidos pela CAVAX. Escolha o segmento da empresa para ver demonstrações, produtos e condições.</p>
+        <ul class="ap-pillars" aria-label="Diferenciais">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 9.5-4-1.2-7-5.1-7-9.5V6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>Contrato digital</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>PIX ou cartão</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Projeto sob medida</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 13v4a2 2 0 0 0 2 2h1v-6H4"/></svg>Suporte de quem fez</li>
+        </ul>
         <fieldset class="ap-segments">
           <legend>Qual é o segmento da empresa?</legend>
           <div class="ap-seg-grid" data-seg-grid></div>
@@ -71,6 +79,7 @@
 
     <section class="ap-section" id="video" aria-labelledby="videoTitle">
       <div class="ap-wrap">
+        <p class="ap-kicker">Apresentação</p>
         <h2 id="videoTitle">Conheça <em>a CAVAX.</em></h2>
         <div class="ap-videos">
           <figure class="ap-video">
@@ -95,6 +104,7 @@
 
     <section class="ap-section" id="servicos" aria-labelledby="servicosTitle">
       <div class="ap-wrap">
+        <p class="ap-kicker">Serviços</p>
         <h2 id="servicosTitle">O que a CAVAX <em>desenvolve.</em></h2>
         <div class="ap-services">
           <details><summary><b>Criação de sites e lojas virtuais</b></summary><p>Desenvolvimento de sites profissionais, landing pages e e-commerces responsivos, com foco em desempenho, experiência do usuário e captação de clientes.</p><a class="text-link" href="/criacao-de-sites/" target="_blank" rel="noopener">Página do serviço</a></details>
@@ -111,6 +121,7 @@
 
     <section class="ap-section" id="demonstracoes" aria-labelledby="demosTitle">
       <div class="ap-wrap">
+        <p class="ap-kicker">Demonstrações</p>
         <h2 id="demosTitle">Demonstrações <em>por segmento.</em></h2>
         <p class="ap-note"><b>Modelos demonstrativos:</b> empresas, textos e imagens fictícios, criados para mostrar o tipo de site. Não são projetos de clientes.</p>
         <div class="ap-tabs" role="tablist" aria-label="Segmento" data-seg-tabs></div>
@@ -121,13 +132,28 @@
 
     <section class="ap-section" id="portfolio" aria-labelledby="portTitle" data-portfolio hidden>
       <div class="ap-wrap">
+        <p class="ap-kicker">Portfólio</p>
         <h2 id="portTitle">Projetos <em>entregues.</em></h2>
         <div class="ap-portfolio" data-portfolio-list></div>
       </div>
     </section>
 
+    <section class="ap-section" id="metodo" aria-labelledby="metodoTitle">
+      <div class="ap-wrap">
+        <p class="ap-kicker">Como trabalhamos</p>
+        <h2 id="metodoTitle">Do desafio <em>à solução.</em></h2>
+        <ol class="ap-steps">
+          <li><span class="step-n">01</span><h3>Entender</h3><p>Investigamos o cenário, as necessidades e o objetivo por trás de cada projeto.</p></li>
+          <li><span class="step-n">02</span><h3>Planejar</h3><p>Definimos a estratégia, a experiência e a arquitetura da solução.</p></li>
+          <li><span class="step-n">03</span><h3>Desenvolver</h3><p>Transformamos o planejamento em tecnologia, com atenção a cada detalhe.</p></li>
+          <li><span class="step-n">04</span><h3>Evoluir</h3><p>Acompanhamos resultados e aprimoramos a solução conforme novas necessidades surgem.</p></li>
+        </ol>
+      </div>
+    </section>
+
     <section class="ap-section" id="precos" aria-labelledby="precosTitle">
       <div class="ap-wrap">
+        <p class="ap-kicker">Investimento</p>
         <h2 id="precosTitle">Produtos <em>e condições.</em></h2>
         <p class="ap-note" data-price-stamp>Consultando os preços da loja…</p>
         <div class="ap-products" data-products></div>
@@ -163,8 +189,9 @@
     <section class="ap-section" id="contato" aria-labelledby="contatoTitle">
       <div class="ap-wrap">
         <h2 id="contatoTitle">Solicitar <em>orçamento.</em></h2>
-        <p>O cliente pode preencher aqui mesmo ou falar direto pelo WhatsApp.</p>
-        <p><a class="btn btn-primary ap-wa-big" href="https://wa.me/5521999287921" target="_blank" rel="noopener" data-wa>Conversar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></a></p>
+        <div class="ap-attend" data-attend aria-live="polite"></div>
+        <p>O cliente também pode preencher aqui mesmo ou falar direto com a CAVAX pelo WhatsApp.</p>
+        <p><a class="btn btn-outline ap-wa-big" href="https://wa.me/5521999287921" target="_blank" rel="noopener" data-wa-cavax>WhatsApp da CAVAX<span class="sr-only"> (abre em nova aba)</span></a></p>
 <form class="contact-form" id="contactForm" novalidate data-whatsapp="5521999287921">
             <div class="form-heading"><span>Inicie um projeto</span><small>Retornaremos assim que possível.</small></div>
             <div class="field">
@@ -211,6 +238,106 @@
     </section>
   </main>
 
+  <section class="ap-cta" aria-labelledby="apCtaTitle">
+    <div class="ap-wrap ap-cta-row">
+      <div>
+        <p class="ap-kicker">Próximo passo</p>
+        <h2 id="apCtaTitle">Vamos tirar o seu projeto <em>do papel?</em></h2>
+      </div>
+      <div class="ap-cta-actions">
+        <a class="btn btn-primary" href="#contato">Solicitar orçamento</a>
+        <a class="btn btn-outline" href="/loja/" target="_blank" rel="noopener">Ver a loja<span class="sr-only"> (abre em nova aba)</span></a>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-about">
+          <a class="brand footer-brand" href="/" aria-label="CAVAX — página inicial">
+            <picture>
+              <source srcset="/assets/images/cavax-logo.webp?v=efaf5a2e6f" type="image/webp">
+              <img src="/assets/images/cavax-logo.png?v=25bd6730b9" alt="CAVAX" class="footer-logo" width="480" height="189" loading="lazy">
+            </picture>
+          </a>
+          <p>Criação de sites profissionais, desenvolvimento de sistemas, lojas virtuais e automação de processos para empresas.</p>
+          <div class="footer-social">
+            <a href="https://wa.me/5521999287921" target="_blank" rel="noopener" aria-label="WhatsApp da CAVAX (abre em nova aba)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5a8.4 8.4 0 1 1 15.6-4.4z"/><path d="M8.6 9.2c.4 2.6 2.4 4.7 5.2 5.4"/></svg></a>
+            <a href="mailto:jose.vinicius.batista292@gmail.com" aria-label="E-mail da CAVAX"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg></a>
+          </div>
+        </div>
+        <nav class="footer-column" aria-label="Navegação do rodapé"><span class="footer-heading">Navegação</span>
+          <a href="/#empresa">A empresa</a><a href="/#solucoes">Soluções</a><a href="/#seguranca">Segurança digital</a>
+          <a href="/#produtos">VATEC OS</a><a href="/#metodo">Nosso método</a><a href="/#perguntas-frequentes">Perguntas frequentes</a>
+        </nav>
+        <nav class="footer-column" aria-label="Serviços"><span class="footer-heading">Serviços</span>
+          <a href="/criacao-de-sites/">Criação de sites</a><a href="/desenvolvimento-de-sistemas/">Desenvolvimento de sistemas</a>
+          <a href="/automacao-whatsapp/">Automação de WhatsApp</a><a href="/cavax-atendimento/">CAVAX Atendimento</a>
+        </nav>
+        <nav class="footer-column" aria-label="Loja"><span class="footer-heading">Loja</span>
+          <a href="/loja/">Catálogo</a><a href="/loja/carrinho/">Carrinho</a><a href="/conta/">Minha conta</a>
+          <a href="/termos-de-compra/">Termos de compra</a><a href="/trocas-e-devolucoes/">Trocas e devoluções</a>
+        </nav>
+        <div class="footer-column footer-contact"><span class="footer-heading">Vamos conversar?</span>
+          <p>Tem um projeto em mente ou precisa proteger sua presença digital?</p>
+          <a class="footer-contact-link" href="https://wa.me/5521999287921" target="_blank" rel="noopener">Iniciar conversa <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+          <a class="footer-contact-link" href="mailto:jose.vinicius.batista292@gmail.com">Enviar um e-mail <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+          <a class="footer-contact-link" href="/#contato">Formulário de contato <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+        </div>
+      </div>
+      <section class="footer-company" aria-labelledby="footerCompanyTitle">
+        <div class="footer-company-brand">
+          <span class="footer-company-name" id="footerCompanyTitle"><span class="sr-only">CAVAX Tecnologia e Inovação</span><span aria-hidden="true">C A V A X</span></span>
+          <span class="footer-company-tag" aria-hidden="true">TECNOLOGIA E INOVAÇÃO</span>
+        </div>
+        <div class="footer-company-info">
+          <p class="footer-company-badge"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 9.5-4-1.2-7-5.1-7-9.5V6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg><strong>Empresa formalmente registrada</strong></p>
+          <p class="footer-company-sub">Cadastro empresarial verificável na Receita Federal.</p>
+          <dl class="footer-company-data">
+            <div><dt>CNPJ</dt><dd>70.468.751/0001-12</dd></div>
+            <div><dt>Nome fantasia</dt><dd>CAVAX Tecnologia e Inovação</dd></div>
+            <div><dt>Razão social</dt><dd>70.468.751 JOSE VINICIOS BATISTA DOS SANTOS</dd></div>
+            <div><dt>Data de abertura</dt><dd>05/12/2026</dd></div>
+            <div><dt>Situação cadastral</dt><dd>Ativa · Microempreendedor Individual (MEI)</dd></div>
+            <div class="wide"><dt>Endereço</dt><dd>Rua Durvalino, 103, Jardim Vasconcelos, Ferraz de Vasconcelos/SP, CEP 08505-063</dd></div>
+          </dl>
+          <a class="footer-contact-link" href="https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp" target="_blank" rel="noopener">Consultar o CNPJ na Receita Federal <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
+        </div>
+      </section>
+      <div class="footer-wordmark" aria-hidden="true">CAVAX</div>
+      <nav class="footer-legal" aria-label="Documentos legais">
+        <a href="/privacidade/">Política de Privacidade</a>
+        <a href="/cookies/">Política de Cookies</a>
+        <a href="/termos-de-uso/">Termos de Uso</a>
+        <a href="/lgpd/">Seus dados (LGPD)</a>
+        <button type="button" class="link-button" data-cookie-preferences>Preferências de cookies</button>
+      </nav>
+      <div class="footer-bottom">
+        <span>© 2026 CAVAX Tecnologia e Inovação · CNPJ 70.468.751/0001-12. Todos os direitos reservados.</span>
+        <span>Tecnologia que transforma ideias em soluções digitais.</span>
+        <a href="#conteudo" class="back-top">Voltar ao topo</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="ap-sheet" id="apClient" aria-labelledby="apClientTitle">
+    <form method="dialog" class="ap-sheet-form" novalidate data-client-form>
+      <div class="ap-sheet-head">
+        <h2 id="apClientTitle">Iniciar atendimento</h2>
+        <button type="button" class="ap-x" data-client-close aria-label="Fechar">×</button>
+      </div>
+      <p class="ap-sheet-lead">Com o WhatsApp do cliente, os botões de envio mandam demonstrações, produtos e um resumo da reunião direto para ele.</p>
+      <div class="field"><label for="cName">Nome do cliente <span class="optional">(opcional)</span></label><input id="cName" name="cName" maxlength="60" autocomplete="off"></div>
+      <div class="field"><label for="cCompany">Empresa <span class="optional">(opcional)</span></label><input id="cCompany" name="cCompany" maxlength="80" autocomplete="off"></div>
+      <div class="field"><label for="cPhone">WhatsApp do cliente</label><input id="cPhone" name="cPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(11) 91234-5678" aria-describedby="cPhone-error cPhone-hint"><p class="field-error" id="cPhone-error"></p><small id="cPhone-hint" class="ap-hint">Com DDD. Fica só neste aparelho, nesta aba, e é apagado ao encerrar o atendimento. Não é enviado para a CAVAX.</small></div>
+      <div class="ap-sheet-actions">
+        <button class="btn btn-primary" type="submit" data-client-save>Iniciar atendimento</button>
+        <button class="btn btn-outline" type="button" data-client-skip>Agora não</button>
+        <button class="btn btn-outline ap-end" type="button" data-client-end hidden>Encerrar atendimento</button>
+      </div>
+    </form>
+  </dialog>
+
   <nav class="ap-dock" aria-label="Navegação rápida">
     <a href="#inicio" data-dock="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Início</a>
     <a href="#demonstracoes" data-dock="demonstracoes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Demos</a>
@@ -240,7 +367,8 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="/assets/js/main.js?v=797440638f"></script>
-  <script type="module" src="/assets/js/presentation.js?v=a982b20c49"></script>
+  <script src="/assets/js/sim/demo/gl.js?v=7b578c4853" defer></script>
+  <script type="module" src="/assets/js/presentation.js?v=33c4beec69"></script>
 <!--/email_off-->
 </body>
 </html>
