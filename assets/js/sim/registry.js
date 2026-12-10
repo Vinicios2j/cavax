@@ -42,6 +42,8 @@ export const SEGMENTS = [
   { key: 'imobiliaria', label: 'Imobiliária e corretores', objectives: ['imoveis', 'contatos'], palette: ['#123B33', '#F3F6F4', '#D49A3A'] },
   { key: 'educacao', label: 'Educação e cursos', objectives: ['ensinar', 'divulgar'], palette: ['#1D3557', '#F1FAEE', '#E76F51'] },
   { key: 'fitness', label: 'Academia e esportes', objectives: ['divulgar', 'contatos'], palette: ['#101418', '#EEF2F0', '#22C55E'] },
+  { key: 'oficina', label: 'Oficina mecânica', objectives: ['divulgar', 'contatos'], palette: ['#1B1F24', '#F2F3F5', '#E0A100'] },
+  { key: 'assistencia', label: 'Assistência técnica', objectives: ['divulgar', 'contatos'], palette: ['#0F1B2D', '#F1F5FA', '#1E88E5'] },
   { key: 'tecnologia', label: 'Tecnologia e software', objectives: ['divulgar', 'contatos'], palette: ['#0B1220', '#EEF3FF', '#3B82F6'] },
   { key: 'pet', label: 'Pet shop e veterinária', objectives: ['divulgar', 'contatos'], palette: ['#24324A', '#FFF8EC', '#F2A541'] },
   { key: 'varejo', label: 'Comércio e varejo', objectives: ['divulgar', 'catalogo'], palette: ['#1E293B', '#F8FAFC', '#EA580C'] },
@@ -56,7 +58,7 @@ export const TYPES = {
     limits: { pages: 1, sections: 5 },
     caps: ['forms', 'seo', 'social'],
     serves: { divulgar: 3, contatos: 3, campanha: 2, catalogo: 1, projetos: 1 },
-    segments: ['barbearia', 'beleza', 'saude', 'alimentacao', 'fitness', 'pet', 'juridico', 'moda', 'varejo'],
+    segments: ['barbearia', 'beleza', 'saude', 'alimentacao', 'fitness', 'pet', 'juridico', 'moda', 'varejo', 'oficina', 'assistencia'],
     animations: 'leve',
     conflicts: { whatsapp: 'A descrição cita botão de WhatsApp, mas a tabela marca "Opcional (cobrado à parte)".' },
     structure: ['Início com chamada', 'Apresentação/oferta', 'Serviços e benefícios', 'Diferenciais ou perguntas', 'Contato com formulário']
@@ -79,7 +81,7 @@ export const TYPES = {
     limits: { pages: 6 },
     caps: ['forms', 'seo', 'social', 'multiPage', 'analytics'],
     serves: { divulgar: 3, contatos: 2, catalogo: 1, projetos: 1 },
-    segments: ['juridico', 'saude', 'tecnologia', 'arquitetura', 'barbearia', 'varejo', 'pet'],
+    segments: ['juridico', 'saude', 'tecnologia', 'arquitetura', 'barbearia', 'varejo', 'pet', 'oficina', 'assistencia'],
     animations: 'leve',
     conflicts: {
       whatsapp: 'A descrição cita integração com WhatsApp, mas a tabela marca "Opcional (cobrado à parte)".',

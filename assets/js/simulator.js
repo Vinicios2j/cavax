@@ -9,9 +9,9 @@
 // - Eventos de analytics sem dados pessoais (nunca nome, descrição ou logo) e nunca "purchase".
 import { api, escapeHtml, productUrl } from './lib/api.js?v=fc19d30e4b';
 import { emit } from './lib/track.js?v=0bf4939abb';
-import { STYLES, OBJECTIVES, SEGMENTS, TYPES, TYPE_KEYS } from './sim/registry.js?v=6f2a035a16';
-import { recommend } from './sim/recommend.js?v=d391d08347';
-import { sanitizeProfile, checkLogoBytes, paletteFromPixels, LIMITS, isHex } from './sim/brief.js?v=ca6180b94f';
+import { STYLES, OBJECTIVES, SEGMENTS, TYPES, TYPE_KEYS } from './sim/registry.js?v=cddd92630b';
+import { recommend } from './sim/recommend.js?v=f8c2e48dad';
+import { sanitizeProfile, checkLogoBytes, paletteFromPixels, LIMITS, isHex } from './sim/brief.js?v=79dfeb06c5';
 
 const root = document.querySelector('[data-sim-root]');
 const q = new URLSearchParams(location.search);

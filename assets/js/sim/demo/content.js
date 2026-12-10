@@ -127,6 +127,26 @@
     articles: ['Como começar a treinar', 'Alongamento antes ou depois?', 'Descanso também é treino', 'Treinos curtos que funcionam', 'Postura no dia a dia', 'Hidratação durante o exercício'],
     projects: ['Sala de musculação', 'Estúdio de pilates', 'Área funcional', 'Grupo de corrida', 'Aula de dança', 'Espaço de alongamento']
   });
+  seg('oficina', {
+    noun: 'oficina mecânica', motif: 'wrench', offer: 'serviços', pro: 'mecânico',
+    hero: ['Seu carro em boas mãos', 'Manutenção com transparência', 'Diagnóstico claro, serviço bem feito'],
+    lead: 'Atendimento organizado, orçamento explicado antes do serviço e acompanhamento do seu veículo.',
+    services: [['Revisão preventiva', 'Itens conferidos conforme o plano do veículo.'], ['Troca de óleo e filtros', 'Produtos indicados para o seu motor.'], ['Freios e suspensão', 'Inspeção e troca de peças com desgaste.'], ['Diagnóstico eletrônico', 'Leitura de falhas com equipamento adequado.'], ['Alinhamento e balanceamento', 'Direção estável e pneus durando mais.'], ['Ar-condicionado', 'Limpeza e verificação do sistema.']],
+    cats: ['Manutenção', 'Freios', 'Motor', 'Acessórios'],
+    items: [['Óleo sintético 1 L', 0, 5990], ['Filtro de óleo', 0, 3490], ['Pastilha de freio', 1, 12990], ['Disco de freio', 1, 18990], ['Vela de ignição', 2, 2990], ['Correia dentada', 2, 15990], ['Palheta do limpador', 3, 4990], ['Aromatizante', 3, 1990]],
+    articles: ['Quando fazer a revisão do carro', 'Sinais de que o freio precisa de atenção', 'Como escolher o óleo certo', 'Cuidados antes de uma viagem', 'Por que alinhar e balancear', 'Luzes do painel: o que significam'],
+    projects: ['Revisão completa', 'Troca de embreagem', 'Restauração de freios', 'Diagnóstico de motor', 'Suspensão renovada', 'Preparação para viagem']
+  });
+  seg('assistencia', {
+    noun: 'assistência técnica', motif: 'phone', offer: 'reparos', pro: 'técnico',
+    hero: ['Seu aparelho funcionando de novo', 'Conserto com orçamento claro', 'Reparo técnico sem complicação'],
+    lead: 'Diagnóstico explicado, orçamento antes do conserto e acompanhamento do status do seu aparelho.',
+    services: [['Troca de tela', 'Peças de qualidade e teste antes da entrega.'], ['Troca de bateria', 'Mais autonomia para o dia a dia.'], ['Conector de carga', 'Limpeza ou substituição do conector.'], ['Notebooks', 'Limpeza, formatação e troca de peças.'], ['Recuperação de sistema', 'Atualização e reinstalação de software.'], ['Avaliação técnica', 'Diagnóstico do defeito antes do orçamento.']],
+    cats: ['Celulares', 'Notebooks', 'Acessórios', 'Serviços'],
+    items: [['Película de vidro', 2, 2990], ['Capa protetora', 2, 3990], ['Carregador rápido', 2, 7990], ['Cabo USB-C', 2, 2490], ['Bateria de reposição', 0, 14990], ['Memória para notebook', 1, 21990], ['SSD para notebook', 1, 29990], ['Limpeza interna', 3, 8990]],
+    articles: ['Como cuidar da bateria do celular', 'Tela quebrada: o que fazer primeiro', 'Notebook lento: causas comuns', 'Backup antes do conserto', 'Quando vale a pena consertar', 'Cuidados com carregadores'],
+    projects: ['Troca de tela', 'Reparo de placa', 'Upgrade de notebook', 'Recuperação de sistema', 'Troca de conector', 'Limpeza preventiva']
+  });
   seg('tecnologia', {
     noun: 'empresa de tecnologia', motif: 'chip', offer: 'soluções', pro: 'especialista',
     hero: ['Tecnologia que simplifica a operação', 'Software claro para problemas reais', 'Do diagnóstico à solução'],

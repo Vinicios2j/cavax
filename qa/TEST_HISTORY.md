@@ -31,3 +31,10 @@
 - Rodada 2 (jornadas): e2e simulador 8/8 — 39 combinações em 360 (sem WebGL)/768/1440, carrinho/agenda/sacola/filtros/progresso/busca/painel simulados, marca com XSS e logo, logo inválido, recomendação e comparação, produto → simulador → produto sem compra, rascunho no painel e erro da API.
 - Rodada 3 (segurança/regressão): CSP 8/8 (política por caminho), e2e site 18/18, qa/e2e.cjs 176/176, audit 0 erros, asset-versions OK; axe sem violações graves no simulador e em todas as páginas das prévias.
 - Bug: BUG-009 (contraste/transições nas prévias) corrigido e retestado.
+
+## 2026-12-10 — Central de apresentação comercial (/apresentacao/, branch `apresentacao-comercial`)
+- Rodada 1 (unitários): `qa/presentation/data.test.mjs` 5/5 + simulador (paridade/recomendador) 17/17.
+- Rodada 2 (jornadas, navegador real, API local com banco temporário): `npm run test:e2e:apresentacao` **10/10**, repetido 3× sem falhas — segmentos, demos por segmento, preços/PIX/parcelas/hospedagem iguais à API, API fora do ar sem valores, portfólio, demo em nova aba, compartilhar, orçamento, layout 360/390/768/1440 (sem rolagem lateral, alvos ≥ 44 px), axe sem violações sérias (390 e 1280, movimento reduzido).
+- Rodada 3 (regressão/segurança): back unit 101/101, e2e site 18/18, CSP 8/8 (inclui /apresentacao/ com a política geral, sem exceção), simulador 9/9, `qa/e2e.cjs` 176/176, audit 0 erros (aviso esperado: /apresentacao/ com noindex), asset-versions OK.
+- Bugs: BUG-010 (miniaturas do segmento errado) corrigido; BUG-011 (asset-versions em duas passadas, preexistente) contornado.
+- Não testado: aparelho físico (só emulação 360–1440 no Chromium); parcelas com a configuração real de produção (no teste vem da API local).

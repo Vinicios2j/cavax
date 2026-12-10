@@ -3,7 +3,7 @@
 // Texto: limitado e sem controles; vai para a prévia só como TEXTO (textContent), nunca como HTML.
 // Logo: só PNG, JPEG ou WebP conferidos pelos bytes iniciais (não pela extensão), até 5 MB e 4000 px.
 // SVG e URLs remotas não são aceitos. A imagem é lida no navegador e passada à prévia como Blob.
-import { SEGMENTS, OBJECTIVES } from './registry.js?v=6f2a035a16';
+import { SEGMENTS, OBJECTIVES } from './registry.js?v=cddd92630b';
 
 export const LIMITS = { name: 60, description: 280, service: 48, services: 6, logoBytes: 5 * 1024 * 1024, logoPx: 4000 };
 const SEG = new Set(SEGMENTS.map((s) => s.key));

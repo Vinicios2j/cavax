@@ -5,7 +5,7 @@
 // do cadastro real, lacunas do produto atual e o que depende de confirmação. Nunca inventa produto, preço ou
 // inclusão: "opcional", "sob consulta" e conflitos do cadastro NUNCA contam como incluído. Não há percentual
 // de acerto; a pontuação é interna e só ordena.
-import { TYPES, OBJECTIVES, CAP_LABEL, FEATURE_LABEL } from './registry.js?v=6f2a035a16';
+import { TYPES, OBJECTIVES, CAP_LABEL, FEATURE_LABEL } from './registry.js?v=cddd92630b';
 
 const OBJ_LABEL = Object.fromEntries(OBJECTIVES.map((o) => [o.key, o.label]));
 const PAGES_NEEDED = { 1: 1, ate4: 4, ate6: 6, ate10: 10, mais: 11 };

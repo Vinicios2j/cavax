@@ -22,6 +22,9 @@ BLOCKS = {
         'faq': trust.faq_items_html,
         'contact': trust.contact_note_html,
     },
+    'apresentacao/index.html': {
+        'before-hiring': lambda: trust.before_hiring_html('service', '#contato', alt=True),
+    },
     'hospedagem/index.html': {
         'hosting': lambda: trust.compact_html('hosting'),
     },

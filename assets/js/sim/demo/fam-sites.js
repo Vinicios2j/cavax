@@ -8,7 +8,7 @@
   var X = window.CX, h = X.h, C = X.content;
 
   // ------------------------------------------------------------------ kit de blocos por estilo
-  var SCENE = { shirt: 'product', scissors: 'hub', flower: 'crystal', heart: 'hub', plate: 'plate', camera: 'gallery', building: 'stack', pen: 'books', scale: 'stack', house: 'house', book: 'books', dumbbell: 'stack', chip: 'grid', paw: 'hub', bag: 'product', star: 'crystal', food: 'plate' };
+  var SCENE = { shirt: 'product', scissors: 'hub', flower: 'crystal', heart: 'hub', plate: 'plate', camera: 'gallery', building: 'stack', pen: 'books', scale: 'stack', house: 'house', book: 'books', dumbbell: 'stack', chip: 'grid', paw: 'hub', bag: 'product', star: 'crystal', food: 'plate', wrench: 'stack', phone: 'grid' };
   function sceneOf(ctx) { return SCENE[ctx.brand.seg.motif] || 'hub'; }
 
   /** Hero: o mesmo conteúdo em três composições diferentes. */

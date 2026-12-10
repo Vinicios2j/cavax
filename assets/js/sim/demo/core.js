@@ -33,7 +33,7 @@
 
   // ------------------------------------------------------------------ estado (só memória)
   var DEFAULT_SEG = { 'landing-express': 'barbearia', 'landing-premium': 'saude', institucional: 'juridico', personalizado: 'tecnologia', portfolio: 'fotografia', blog: 'fitness', 'loja-express': 'moda', 'loja-premium': 'varejo', catalogo: 'arquitetura', agendamento: 'beleza', cardapio: 'alimentacao', imobiliario: 'imobiliaria', cursos: 'educacao' };
-  var DEFAULT_PAL = { barbearia: ['#1C1917', '#F5F0E6', '#B45309'], saude: ['#0F4C5C', '#F2F8F7', '#2BA59B'], juridico: ['#14213D', '#F5F3EE', '#A6894B'], tecnologia: ['#0B1220', '#EEF3FF', '#3B82F6'], fotografia: ['#111111', '#F4F1EC', '#9C6B3F'], fitness: ['#101418', '#EEF2F0', '#22C55E'], moda: ['#1F2A44', '#E8D5C4', '#C2593F'], varejo: ['#1E293B', '#F8FAFC', '#EA580C'], arquitetura: ['#2E3532', '#EFEDE7', '#8A9A5B'], beleza: ['#4A2C3A', '#FBF1EE', '#D9839B'], alimentacao: ['#3B1F14', '#FFF4E6', '#E4572E'], imobiliaria: ['#123B33', '#F3F6F4', '#D49A3A'], educacao: ['#1D3557', '#F1FAEE', '#E76F51'] };
+  var DEFAULT_PAL = { barbearia: ['#1C1917', '#F5F0E6', '#B45309'], saude: ['#0F4C5C', '#F2F8F7', '#2BA59B'], juridico: ['#14213D', '#F5F3EE', '#A6894B'], tecnologia: ['#0B1220', '#EEF3FF', '#3B82F6'], fotografia: ['#111111', '#F4F1EC', '#9C6B3F'], fitness: ['#101418', '#EEF2F0', '#22C55E'], moda: ['#1F2A44', '#E8D5C4', '#C2593F'], varejo: ['#1E293B', '#F8FAFC', '#EA580C'], arquitetura: ['#2E3532', '#EFEDE7', '#8A9A5B'], beleza: ['#4A2C3A', '#FBF1EE', '#D9839B'], alimentacao: ['#3B1F14', '#FFF4E6', '#E4572E'], imobiliaria: ['#123B33', '#F3F6F4', '#D49A3A'], educacao: ['#1D3557', '#F1FAEE', '#E76F51'], oficina: ['#1B1F24', '#F2F3F5', '#E0A100'], assistencia: ['#0F1B2D', '#F1F5FA', '#1E88E5'] };
   var S = { type: null, style: 'moderno', page: null, param: null, brand: null, cart: [], fav: {}, extra: {}, disposers: [], logoUrl: null };
 
   var HEX = /^#[0-9a-fA-F]{6}$/;
@@ -283,7 +283,7 @@
     var badge = h('p', { class: 'cx-badge', 'aria-label': 'Prévia demonstrativa, não é o projeto final' }, 'Prévia demonstrativa • não é o projeto final');
     document.body.appendChild(badge);
     var q = new URLSearchParams(location.search);
-    if (window.parent === window && q.get('tipo')) start({ type: q.get('tipo'), style: q.get('estilo'), brand: null, noGL: q.get('gl') === '0' });
+    if (window.parent === window && q.get('tipo')) start({ type: q.get('tipo'), style: q.get('estilo'), brand: q.get('seg') ? { segment: q.get('seg') } : null, noGL: q.get('gl') === '0' });
     else if (window.parent !== window) window.parent.postMessage({ kind: 'ready' }, '*');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

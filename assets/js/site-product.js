@@ -3,7 +3,7 @@
 import { api, escapeHtml, assetUrl, categoryUrl, formatBRL } from './lib/api.js?v=fc19d30e4b';
 import { priceHtml, breadcrumbsHtml, setMeta, errorBox } from './lib/render.js?v=8be96b72de';
 import { mountInstallments } from './lib/installments.js?v=2938c6da6d';
-import { STYLES } from './sim/registry.js?v=6f2a035a16';
+import { STYLES } from './sim/registry.js?v=cddd92630b';
 
 const root = document.querySelector('[data-product-root]');
 const slug = (new URLSearchParams(location.search).get('p') || '').trim().toLowerCase();
