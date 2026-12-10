@@ -21,7 +21,7 @@ const TYPES = ['landing-express', 'landing-premium', 'institucional', 'personali
       const dir = path.join(OUT, 'seg', seg.demo);
       fs.mkdirSync(dir, { recursive: true });
       for (const t of demoTypesFor(seg)) for (const s of ['imersivo', 'moderno', 'hibrido']) {
-        await p.goto(`${BASE}/loja/modelos/demo/?tipo=${t}&estilo=${s}&seg=${seg.demo}`, { waitUntil: 'load' });
+        await p.goto(`${BASE}/loja/modelos/demo/?tipo=${t}&estilo=${s}&seg=${seg.demo}&vitrine=1`, { waitUntil: 'load' });
         await p.evaluate(() => document.querySelector('.cx-badge')?.remove());
         await p.waitForTimeout(1200);
         await p.screenshot({ path: path.join(dir, `${t}-${s}.jpg`), type: 'jpeg', quality: 78 });

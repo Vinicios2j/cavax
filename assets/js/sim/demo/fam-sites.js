@@ -21,7 +21,8 @@
       h(o.h || 'h1', { class: 'cx-h1', text: title }),
       h('p', { class: 'cx-lead', text: lead }),
       o.actions ? h('div', { class: 'cx-actions' }, o.actions) : null,
-      o.extra || null);
+      o.extra || null,
+      b.fictional && ctx.page === 'inicio' ? X.partners(b) : null);
     var label = 'Ilustração 3D de exemplo para ' + b.seg.noun;
     if (st === 'imersivo') {
       return h('section', { class: 'cx-hero hero-imm', 'data-sec': 'hero', 'aria-label': 'Destaque' },
@@ -70,9 +71,9 @@
       h('div', { class: 'cx-contact-info' },
         h('p', { text: 'Fale com ' + ctx.brand.name + '. Responderemos pelo canal que você preferir.' }),
         h('ul', { class: 'cx-info-list' },
-          h('li', {}, h('strong', { text: 'Telefone: ' }), 'seu telefone aqui'),
-          h('li', {}, h('strong', { text: 'E-mail: ' }), 'seu e-mail aqui'),
-          h('li', {}, h('strong', { text: 'Endereço: ' }), 'seu endereço aqui'))),
+          h('li', {}, h('strong', { text: 'Telefone: ' }), ctx.brand.fictional ? '(00) 0000-0000' : 'seu telefone aqui'),
+          h('li', {}, h('strong', { text: 'E-mail: ' }), ctx.brand.fictional ? 'contato@exemplo.com.br' : 'seu e-mail aqui'),
+          h('li', {}, h('strong', { text: 'Endereço: ' }), ctx.brand.fictional ? 'Rua Exemplo, 123 · Centro' : 'seu endereço aqui'))),
       X.form(o.fields || [{ name: 'nome', label: 'Nome', required: true }, { name: 'email', label: 'E-mail', type: 'email', required: true }, { name: 'msg', label: 'Mensagem', type: 'textarea', required: true, wide: true }], o.submit || 'Enviar mensagem', o.done));
   }
 

@@ -107,7 +107,9 @@ $('[data-seg-tabs]').addEventListener('keydown', (e) => {
 });
 
 // ---------- Demonstrações por segmento (só tipos com produto real à venda) ----------
-const demoUrl = (type, style, seg) => `/loja/modelos/demo/?tipo=${encodeURIComponent(type)}&estilo=${encodeURIComponent(style)}&seg=${encodeURIComponent(seg)}`;
+// vitrine=1: marca fictícia por segmento (com logo, parceiros e rodapé completos), sempre identificada como fictícia.
+const demoUrl = (type, style, seg) => `/loja/modelos/demo/?tipo=${encodeURIComponent(type)}&estilo=${encodeURIComponent(style)}&seg=${encodeURIComponent(seg)}&vitrine=1`;
+const DEFAULT_STYLE = 'hibrido';
 
 function priceLine(p) {
   if (!p) return '';
@@ -130,9 +132,9 @@ function renderDemos() {
     .map((k) => {
       const t = TYPES[k];
       const prod = live?.get(k)?.product || null;
-      const thumb = thumbUrl(seg, k, 'moderno');
+      const thumb = thumbUrl(seg, k, DEFAULT_STYLE);
       const styles = STYLES.map(
-        (s, i) => `<label><input type="radio" name="st-${k}" value="${s.key}"${i === 1 ? ' checked' : ''}><span>${escapeHtml(s.label)}</span></label>`
+        (s, i) => `<label><input type="radio" name="st-${k}" value="${s.key}"${s.key === DEFAULT_STYLE ? ' checked' : ''}><span>${escapeHtml(s.label)}</span></label>`
       ).join('');
       return `<article class="ap-demo" data-type="${k}">
         <div class="ap-demo-media"><img src="${thumb}" alt="" width="480" height="300" loading="lazy" decoding="async"><span class="ap-tag">Demonstrativo</span></div>
@@ -142,9 +144,9 @@ function renderDemos() {
           ${priceLine(prod)}
           <fieldset class="ap-styles"><legend>Estilo</legend>${styles}</fieldset>
           <div class="ap-demo-actions">
-            <a class="btn btn-primary" data-open href="${demoUrl(k, 'moderno', seg.demo)}" target="_blank" rel="noopener">Abrir demonstração<span class="sr-only"> (abre em nova aba)</span></a>
+            <a class="btn btn-primary" data-open href="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" target="_blank" rel="noopener">Abrir demonstração<span class="sr-only"> (abre em nova aba)</span></a>
             ${prod ? `<a class="btn btn-outline" href="${escapeHtml(productUrl(prod.slug))}" target="_blank" rel="noopener">Ver produto<span class="sr-only"> (abre em nova aba)</span></a>` : ''}
-            <button type="button" class="ap-icon-btn" data-share="${demoUrl(k, 'moderno', seg.demo)}" data-share-title="${escapeHtml(t.name)} — modelo demonstrativo CAVAX" aria-label="Enviar esta demonstração ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
+            <button type="button" class="ap-icon-btn" data-share="${demoUrl(k, DEFAULT_STYLE, seg.demo)}" data-share-title="${escapeHtml(t.name)} — modelo demonstrativo CAVAX" aria-label="Enviar esta demonstração ao cliente">${icon('M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13')}</button>
           </div>
         </div>
       </article>`;

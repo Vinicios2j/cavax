@@ -42,3 +42,9 @@
 ## 2026-12-10 — Home: cabeçalho enxuto + barra flutuante (visual da central de apresentação)
 - Removidos da home: links do menu, botão de menu e o botão flutuante "Orçamento no WhatsApp" (o WhatsApp foi para o cabeçalho). Conta e carrinho mantidos. Demais páginas sem mudança.
 - e2e site 19/19 (novo teste: cabeçalho, barra com 5 itens, alvos ≥ 44 px, destaque da seção, rodapé não fica sob a barra em 375 e 1440), qa/e2e.cjs 176/176 (teste do menu passou a usar /hospedagem/), CSP 8/8, apresentação 10/10, audit 0 erros.
+
+## 2026-12-10 — Demonstrações com cara de site grande (vitrine da central de apresentação)
+- Runtime das prévias: barra superior (telefone, horário, redes), rodapé completo (marca, navegação, serviços, contato, novidades, crédito "Site desenvolvido por CAVAX" com o logo oficial), profundidade 3D nos cartões (inclinação + brilho seguindo o ponteiro; desligado no toque e com movimento reduzido), grade bento sem buraco.
+- Modo vitrine (`vitrine=1`, só na central): marca fictícia por segmento com emblema próprio e faixa "Marcas parceiras (nomes fictícios)". No simulador continua "Sua Marca" (espaço da marca do cliente) — teste garante.
+- Central: estilo padrão Híbrido (3D); miniaturas por segmento e as 39 do simulador regeneradas.
+- Testes: unit 22/22, simulador 9/9 (axe nas 39 combinações), apresentação 10/10 (novas checagens da vitrine), site 19/19, CSP 8/8, audit 0 erros. Vitrine: axe + rolagem lateral em 45 combinações × 390/1280 = 90 verificações, 0 problemas (após corrigir estouro de 2px do rodapé no celular).
