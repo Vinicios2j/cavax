@@ -60,3 +60,20 @@ async function loadFeatured() {
 
 loadPortfolio();
 loadFeatured();
+
+// Barra flutuante: destaca a seção visível.
+(function dockSpy() {
+  const links = Array.from(document.querySelectorAll('.dock [data-dock]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      links.forEach((a) => (a.dataset.dock === en.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    }),
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  links.forEach((a) => {
+    const el = document.getElementById(a.dataset.dock);
+    if (el) io.observe(el);
+  });
+})();

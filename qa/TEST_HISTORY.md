@@ -38,3 +38,7 @@
 - Rodada 3 (regressão/segurança): back unit 101/101, e2e site 18/18, CSP 8/8 (inclui /apresentacao/ com a política geral, sem exceção), simulador 9/9, `qa/e2e.cjs` 176/176, audit 0 erros (aviso esperado: /apresentacao/ com noindex), asset-versions OK.
 - Bugs: BUG-010 (miniaturas do segmento errado) corrigido; BUG-011 (asset-versions em duas passadas, preexistente) contornado.
 - Não testado: aparelho físico (só emulação 360–1440 no Chromium); parcelas com a configuração real de produção (no teste vem da API local).
+
+## 2026-12-10 — Home: cabeçalho enxuto + barra flutuante (visual da central de apresentação)
+- Removidos da home: links do menu, botão de menu e o botão flutuante "Orçamento no WhatsApp" (o WhatsApp foi para o cabeçalho). Conta e carrinho mantidos. Demais páginas sem mudança.
+- e2e site 19/19 (novo teste: cabeçalho, barra com 5 itens, alvos ≥ 44 px, destaque da seção, rodapé não fica sob a barra em 375 e 1440), qa/e2e.cjs 176/176 (teste do menu passou a usar /hospedagem/), CSP 8/8, apresentação 10/10, audit 0 erros.

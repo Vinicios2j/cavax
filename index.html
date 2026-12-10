@@ -28,7 +28,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/assets/css/main.css?v=d25c1fd849">
+  <link rel="stylesheet" href="/assets/css/main.css?v=7086d2ea81">
   <link rel="stylesheet" href="/assets/css/store.css?v=0700efbb1a">
   <link rel="stylesheet" href="/assets/css/services.css?v=d79c30ee4d">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://cavax.com.br/#organizacao","name":"CAVAX","url":"https://cavax.com.br","logo":"https://cavax.com.br/assets/images/cavax-icone-512.png","email":"jose.vinicius.batista292@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer service","availableLanguage":"Portuguese","telephone":"+5521999287921"}}</script>
@@ -54,22 +54,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg>
         <span class="cart-count" data-cart-count hidden>0</span>
       </a>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+      <a class="nav-wa" href="https://wa.me/5521999287921?text=Ol%C3%A1%2C%20CAVAX!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5a8.4 8.4 0 1 1 15.6-4.4z"/><path d="M8.6 9.2c.4 2.6 2.4 4.7 5.2 5.4"/></svg><span>WhatsApp</span><span class="sr-only"> (abre em nova aba)</span></a>
     </div>
-    <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-      <a href="/#empresa">A empresa</a>
-      <a href="/#solucoes">Soluções</a>
-      <a href="/#produtos">Produtos</a>
-      <a href="/loja/">Loja</a>
-      <a href="/hospedagem/">Hospedagem</a>
-      <a href="/#portfolio" data-portfolio-link hidden>Portfólio</a>
-      <a href="/#metodo">Nosso método</a>
-      <a class="nav-cta" href="/#contato">Fale com a CAVAX <svg class="i i-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
-    </nav>
   </header>
   <main id="conteudo" tabindex="-1">
 
-    <section class="hero" aria-labelledby="heroTitle">
+    <section class="hero" id="inicio" aria-labelledby="heroTitle">
       <div class="wrap hero-layout">
         <div class="hero-copy">
           <h1 id="heroTitle">Criação de sites, sistemas <em>e automações para empresas.</em></h1>
@@ -443,6 +433,14 @@
     </section>
   </main>
 
+  <nav class="dock" aria-label="Navegação rápida">
+    <a href="#inicio" data-dock="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Início</a>
+    <a href="#solucoes" data-dock="solucoes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Soluções</a>
+    <a href="/loja/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h16l-1 12H5zM8 8V6a4 4 0 0 1 8 0v2"/></svg>Loja</a>
+    <a href="#hospedagem" data-dock="hospedagem"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg>Hospedagem</a>
+    <a href="#contato" data-dock="contato"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4z"/></svg>Contato</a>
+  </nav>
+
   <footer class="footer">
     <div class="wrap">
       <div class="footer-main">
@@ -532,10 +530,9 @@
       </div>
     </div>
   </div>
-  <a class="wa-float" href="https://wa.me/5521999287921?text=Ol%C3%A1%2C%20CAVAX!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener" aria-label="Pedir orçamento pelo WhatsApp (abre em nova aba)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.5a8.4 8.4 0 1 1 15.6-4.4z"/><path d="M8.6 9.2c.4 2.6 2.4 4.7 5.2 5.4"/></svg> Orçamento no WhatsApp</a>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="/assets/js/main.js?v=797440638f"></script>
-  <script type="module" src="/assets/js/site-home.js?v=2f7c7fbe6f"></script>
+  <script type="module" src="/assets/js/site-home.js?v=db74f00521"></script>
 
 <!--/email_off-->
 </body>

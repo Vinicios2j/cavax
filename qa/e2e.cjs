@@ -167,7 +167,7 @@ async function open(ctx, path) {
   // ---------- 4. Navegação: skip link, menu mobile, Esc, diagrama ----------
   {
     const ctx = await newContext(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    const { page } = await open(ctx, '/');
+    const { page } = await open(ctx, '/hospedagem/');
     await page.keyboard.press('Tab');
     const skip = await page.evaluate(() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return { cls: a.className, top: r.top, bottom: r.bottom }; });
     check('[nav] primeiro Tab foca o link "Pular para o conteúdo" visível', skip.cls === 'skip-link' && skip.top >= 0 && skip.bottom < 120, JSON.stringify(skip));
@@ -177,7 +177,7 @@ async function open(ctx, path) {
     await page.keyboard.press('Escape');
     check('[nav] Esc fecha o menu e devolve o foco ao botão', (await page.getAttribute('#menuToggle', 'aria-expanded')) === 'false' && (await page.evaluate(() => document.activeElement.id)) === 'menuToggle');
     await page.click('#menuToggle');
-    await page.click('#navLinks a[href="/#metodo"]');
+    await page.click('#navLinks a[href="/hospedagem/"]');
     check('[nav] clicar num link fecha o menu', (await page.getAttribute('#menuToggle', 'aria-expanded')) === 'false');
     await ctx.close();
 

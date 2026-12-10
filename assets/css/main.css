@@ -672,3 +672,24 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
   .contract-compact{flex-direction:column;padding:20px 18px}
   .contract-actions .btn{width:100%;justify-content:center}
 }
+
+/* ---------- Página inicial: cabeçalho enxuto + barra de navegação flutuante (mesmo visual da central de apresentação) ---------- */
+.nav-wa{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--gold);color:#0A0A0A;font-weight:700;font-size:.88rem;transition:background-color .2s var(--ease-out),transform .16s var(--ease-out)}
+.nav-wa .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.nav-wa:active{transform:scale(.97)}
+@media (hover:hover){.nav-wa:hover{background:var(--gold2)}}
+.page-home .nav-actions{margin-left:auto}
+.page-home .hero{background:radial-gradient(120% 70% at 100% 0,rgba(201,165,76,.14),transparent 60%)}
+.page-home{--dock-h:64px;padding-bottom:calc(var(--dock-h) + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--dock-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(10,10,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:.7rem;font-weight:600;-webkit-tap-highlight-color:transparent;transition:color .2s var(--ease-out)}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease-out)}
+.dock a[aria-current="true"]{color:var(--gold)}
+.dock a[aria-current="true"] svg{transform:translateY(-2px)}
+@media (hover:hover){.dock a:hover{color:var(--gold2)}}
+@media (min-width:1080px){.dock{left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:560px;border:1px solid var(--line2);border-radius:999px;height:var(--dock-h);padding:0}.page-home{padding-bottom:96px}}
+.page-home .cookie-banner{bottom:calc(var(--dock-h) + env(safe-area-inset-bottom) + 8px)}
+.page-home .toast{bottom:calc(var(--dock-h) + 16px)}
+@media (min-width:1080px){.page-home .cookie-banner{bottom:96px}.page-home .toast{bottom:96px}}
+@media (max-width:420px){.nav-wa span:not(.sr-only){display:none}.nav-wa{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.dock a,.dock svg,.nav-wa{transition:none}}
